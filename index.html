@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="DAYLOG" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0A0A0C" id="meta-theme-color" />
- <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="manifest" href="./manifest.json" />
 
@@ -42,12 +42,12 @@
   </script>
   <style>
     /* =========================================================================
-       THEME TEMPLATES (5 Versions)
+       THEME TEMPLATES (12 Versions including 4 Seasons Mood Editions)
     ========================================================================= */
     :root, html[data-theme="dark"] {
       --bg-outer: #050507;
       --bg-app: #0A0A0C;
-      --bg-header: rgba(10, 10, 12, 0.92);
+      --bg-header: rgba(10, 10, 12, 0.94);
       --bg-profile: #0E0E12;
       --bg-card: #16161A;
       --bg-card-hover: #1E1E24;
@@ -70,7 +70,7 @@
     html[data-theme="light"] {
       --bg-outer: #EAECEF;
       --bg-app: #F7F8FA;
-      --bg-header: rgba(247, 248, 250, 0.92);
+      --bg-header: rgba(247, 248, 250, 0.94);
       --bg-profile: #FFFFFF;
       --bg-card: #FFFFFF;
       --bg-card-hover: #F1F3F6;
@@ -93,7 +93,7 @@
     html[data-theme="paper"] {
       --bg-outer: #E8DFD1;
       --bg-app: #F6F1E7;
-      --bg-header: rgba(246, 241, 231, 0.93);
+      --bg-header: rgba(246, 241, 231, 0.95);
       --bg-profile: #FAF6EE;
       --bg-card: #FDFBF7;
       --bg-card-hover: #F3ECE0;
@@ -116,7 +116,7 @@
     html[data-theme="navy"] {
       --bg-outer: #060B14;
       --bg-app: #0B1120;
-      --bg-header: rgba(11, 17, 32, 0.92);
+      --bg-header: rgba(11, 17, 32, 0.94);
       --bg-profile: #0F172A;
       --bg-card: #151F36;
       --bg-card-hover: #1D2A48;
@@ -139,7 +139,7 @@
     html[data-theme="lavender"] {
       --bg-outer: #EAE6F8;
       --bg-app: #F6F4FE;
-      --bg-header: rgba(246, 244, 254, 0.93);
+      --bg-header: rgba(246, 244, 254, 0.95);
       --bg-profile: #FFFFFF;
       --bg-card: #FFFFFF;
       --bg-card-hover: #F3EFFE;
@@ -155,6 +155,174 @@
       --cal-cell-bg: #FFFFFF;
       --cal-cell-sel: #EDE9FE;
       --sel-num-bg: #7C3AED;
+      --sel-num-text: #FFFFFF;
+      --time-icon-filter: invert(0);
+    }
+
+    /* Spring Mood Edition (Blossom) */
+    html[data-theme="spring"] {
+      --bg-outer: #F9E5EC;
+      --bg-app: #FFF6F8;
+      --bg-header: rgba(255, 246, 248, 0.95);
+      --bg-profile: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #FDEBF1;
+      --bg-sub: #FCEEF3;
+      --bg-input: #FFF8FA;
+      --border: #F5CFD9;
+      --border-soft: rgba(245, 207, 217, 0.8);
+      --text-main: #3D1A26;
+      --text-sub: #6B3347;
+      --text-muted: #A16C7E;
+      --accent: #E11D48;
+      --accent-hover: #BE123C;
+      --cal-cell-bg: #FFFFFF;
+      --cal-cell-sel: #FFE4EC;
+      --sel-num-bg: #E11D48;
+      --sel-num-text: #FFFFFF;
+      --time-icon-filter: invert(0);
+    }
+
+    /* Summer Mood Edition (Ocean Breeze) */
+    html[data-theme="summer"] {
+      --bg-outer: #DFF3FA;
+      --bg-app: #F0FAFE;
+      --bg-header: rgba(240, 250, 254, 0.95);
+      --bg-profile: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #E5F6FC;
+      --bg-sub: #E6F6FC;
+      --bg-input: #F3FBFE;
+      --border: #BCE3F2;
+      --border-soft: rgba(188, 227, 242, 0.8);
+      --text-main: #0C3144;
+      --text-sub: #1E5470;
+      --text-muted: #5889A1;
+      --accent: #0284C7;
+      --accent-hover: #0369A1;
+      --cal-cell-bg: #FFFFFF;
+      --cal-cell-sel: #DCF2FC;
+      --sel-num-bg: #0284C7;
+      --sel-num-text: #FFFFFF;
+      --time-icon-filter: invert(0);
+    }
+
+    /* Autumn Mood Edition (Maple) */
+    html[data-theme="autumn"] {
+      --bg-outer: #EDD8C7;
+      --bg-app: #FAF2EA;
+      --bg-header: rgba(250, 242, 234, 0.95);
+      --bg-profile: #FFF9F2;
+      --bg-card: #FFFBF7;
+      --bg-card-hover: #F5E5D5;
+      --bg-sub: #F4E6D8;
+      --bg-input: #FAF2EA;
+      --border: #E2C6AE;
+      --border-soft: rgba(226, 198, 174, 0.8);
+      --text-main: #3B1F12;
+      --text-sub: #663822;
+      --text-muted: #9C6C54;
+      --accent: #C2410C;
+      --accent-hover: #9A3412;
+      --cal-cell-bg: #FFFBF7;
+      --cal-cell-sel: #F7DEC8;
+      --sel-num-bg: #C2410C;
+      --sel-num-text: #FFFFFF;
+      --time-icon-filter: invert(0);
+    }
+
+    /* Winter Mood Edition (Frost) */
+    html[data-theme="winter"] {
+      --bg-outer: #DCE5F0;
+      --bg-app: #F1F5FA;
+      --bg-header: rgba(241, 245, 250, 0.95);
+      --bg-profile: #F8FAFD;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #E9EFF7;
+      --bg-sub: #E6EDF6;
+      --bg-input: #F4F7FB;
+      --border: #CBD7E6;
+      --border-soft: rgba(203, 215, 230, 0.85);
+      --text-main: #1A2639;
+      --text-sub: #3A4E6C;
+      --text-muted: #70839E;
+      --accent: #3B82F6;
+      --accent-hover: #2563EB;
+      --cal-cell-bg: #FFFFFF;
+      --cal-cell-sel: #DCEAFE;
+      --sel-num-bg: #1E3A5F;
+      --sel-num-text: #FFFFFF;
+      --time-icon-filter: invert(0);
+    }
+
+    /* Forest Dark */
+    html[data-theme="forest"] {
+      --bg-outer: #050D09;
+      --bg-app: #09140F;
+      --bg-header: rgba(9, 20, 15, 0.94);
+      --bg-profile: #0D1C15;
+      --bg-card: #12241B;
+      --bg-card-hover: #193024;
+      --bg-sub: #0E1D16;
+      --bg-input: #09140F;
+      --border: #1F3B2D;
+      --border-soft: rgba(31, 59, 45, 0.65);
+      --text-main: #ECFDF5;
+      --text-sub: #C6E8D8;
+      --text-muted: #74A38D;
+      --accent: #10B981;
+      --accent-hover: #059669;
+      --cal-cell-bg: rgba(18, 36, 27, 0.72);
+      --cal-cell-sel: #193829;
+      --sel-num-bg: #34D399;
+      --sel-num-text: #062115;
+      --time-icon-filter: invert(1);
+    }
+
+    /* Espresso Dark */
+    html[data-theme="espresso"] {
+      --bg-outer: #0D0907;
+      --bg-app: #150F0C;
+      --bg-header: rgba(21, 15, 12, 0.94);
+      --bg-profile: #1C1410;
+      --bg-card: #241A15;
+      --bg-card-hover: #2E221B;
+      --bg-sub: #1B130F;
+      --bg-input: #150F0C;
+      --border: #3B2B23;
+      --border-soft: rgba(59, 43, 35, 0.65);
+      --text-main: #FAF3EB;
+      --text-sub: #DFCBB9;
+      --text-muted: #9E8371;
+      --accent: #D97706;
+      --accent-hover: #B45309;
+      --cal-cell-bg: rgba(36, 26, 21, 0.75);
+      --cal-cell-sel: #36251C;
+      --sel-num-bg: #F59E0B;
+      --sel-num-text: #1A100B;
+      --time-icon-filter: invert(1);
+    }
+
+    /* Matcha Cream */
+    html[data-theme="matcha"] {
+      --bg-outer: #E1EBDF;
+      --bg-app: #F3F8F2;
+      --bg-header: rgba(243, 248, 242, 0.95);
+      --bg-profile: #FAFDFA;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #EBF4E9;
+      --bg-sub: #E7F1E5;
+      --bg-input: #F3F8F2;
+      --border: #CBE0C7;
+      --border-soft: rgba(203, 224, 199, 0.85);
+      --text-main: #1A301F;
+      --text-sub: #36593E;
+      --text-muted: #6C8C73;
+      --accent: #15803D;
+      --accent-hover: #166534;
+      --cal-cell-bg: #FFFFFF;
+      --cal-cell-sel: #DCFCE7;
+      --sel-num-bg: #15803D;
       --sel-num-text: #FFFFFF;
       --time-icon-filter: invert(0);
     }
@@ -203,7 +371,17 @@
       filter: var(--time-icon-filter);
       opacity: 0.7;
     }
-    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+    /* Safe Area Insets for Mobile Status Bar / Dynamic Island & Home Indicator */
+    .safe-top {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 0.65rem);
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .toast-safe-top {
+      top: calc(env(safe-area-inset-top, 0px) + 4.5rem);
+    }
 
     /* Splash Screen Animation */
     @keyframes splashPop {
@@ -248,8 +426,8 @@
   <!-- Main Mobile-First App Shell -->
   <div id="app-shell" class="w-full max-w-[520px] min-h-screen t-app md:border-x md:shadow-2xl flex flex-col relative">
 
-    <!-- Top Header (Checkmark circle removed) -->
-    <header class="sticky top-0 z-30 t-header backdrop-blur-md border-b px-4 py-2.5 flex items-center justify-between">
+    <!-- Top Header (Safe-Area Padding Added to Prevent Mobile Status Bar Overlap) -->
+    <header class="sticky top-0 z-30 t-header backdrop-blur-md border-b px-4 pb-2.5 safe-top flex items-center justify-between">
       <div>
         <div class="flex items-center gap-1.5">
           <span class="text-[11px] font-extrabold tracking-wider t-accent-text">DAYLOG</span>
@@ -262,7 +440,7 @@
         <button id="auth-header-btn" onclick="handleAuthButtonClick()" class="px-2.5 py-1.5 rounded-xl t-card t-card-hover border text-xs font-semibold t-accent-text transition flex items-center gap-1">
           로그인
         </button>
-        <button onclick="openSettingsModal()" title="설정 · 테마 · 백업" class="p-2 rounded-xl t-card t-card-hover border t-muted hover:opacity-100 transition">
+        <button onclick="openSettingsModal()" title="설정" class="p-2 rounded-xl t-card t-card-hover border t-muted hover:opacity-100 transition">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -557,7 +735,6 @@
 
         <!-- Logged-in View -->
         <div id="links-logged-in" class="hidden space-y-4">
-          <!-- My Link ID & Privacy Card -->
           <div class="t-card border rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
@@ -595,7 +772,6 @@
             </div>
           </div>
 
-          <!-- Add Friend Box -->
           <div class="t-card border rounded-2xl p-4 space-y-2.5">
             <div class="text-xs font-bold t-text">새 친구 링크 추가</div>
             <div class="flex gap-2">
@@ -604,13 +780,11 @@
             </div>
           </div>
 
-          <!-- Incoming Requests -->
           <div id="incoming-requests-box" class="hidden space-y-2">
             <div class="text-xs font-semibold t-muted px-1">받은 링크 요청</div>
             <div id="incoming-requests-list" class="space-y-2"></div>
           </div>
 
-          <!-- Connected Friends List -->
           <div class="space-y-2">
             <div class="flex items-center justify-between px-1">
               <span class="text-xs font-semibold t-muted">연결된 링크 친구</span>
@@ -666,11 +840,11 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2 rounded-full t-card border text-xs font-medium t-text shadow-xl transition-all"></div>
+  <div id="toast" class="fixed toast-safe-top left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2 rounded-full t-card border text-xs font-medium t-text shadow-xl transition-all whitespace-nowrap"></div>
 
   <!-- Reusable Modal Backdrop -->
   <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-    <div id="modal-box" class="w-full max-w-[440px] t-card border rounded-2xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+    <div id="modal-box" class="w-full max-w-[440px] t-card border rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between px-4 py-3.5 border-b t-border">
         <h3 id="modal-title" class="text-[15px] font-bold t-text"></h3>
         <button onclick="closeModal()" class="p-1 rounded-lg t-card-hover t-muted">
@@ -719,19 +893,26 @@
       '#818CF8', '#60A5FA', '#38BDF8', '#34D399', '#A3E635',
       '#FBBF24', '#FB923C', '#F87171', '#F472B6', '#A78BFA'
     ];
-    // Universal default icon '✨' placed first!
     const HABIT_EMOJIS = [
       '✨', '💧', '🏃', '📖', '🧘', '💊', '✍️', '💪', '🛏️', '🥗', '💻', '🇬🇧', '🎵',
       '☀️', '🌙', '🪥', '🚿', '🧴', '🧹', '🧺', '🍳', '☕', '🍎', '🚫', '🚶',
       '🚴', '🏊', '🏋️', '🤸', '📚', '📝', '🎯', '💰', '📈', '🎹', '🎨', '📷',
       '🧠', '📱', '🌱', '🙏'
     ];
+    // 12 Design Templates (Original 5 + 4 Seasons Mood Editions + 3 Extra Editions)
     const THEMES = [
-      { id: 'dark', name: '미드나잇 다크', desc: '기본 다크 모드', swatch: ['#0A0A0C', '#16161A', '#6366F1'], barColor: '#0A0A0C' },
-      { id: 'light', name: '미니멀 화이트', desc: '깔끔한 라이트 모드', swatch: ['#F7F8FA', '#FFFFFF', '#4F46E5'], barColor: '#F7F8FA' },
-      { id: 'paper', name: '웜 페이퍼', desc: '따뜻한 다이어리 감성', swatch: ['#F6F1E7', '#FDFBF7', '#B45309'], barColor: '#F6F1E7' },
-      { id: 'navy', name: '딥 네이비', desc: '차분한 밤하늘 톤', swatch: ['#0B1120', '#151F36', '#0EA5E9'], barColor: '#0B1120' },
-      { id: 'lavender', name: '소프트 라벤더', desc: '부드러운 파스텔 톤', swatch: ['#F6F4FE', '#FFFFFF', '#7C3AED'], barColor: '#F6F4FE' }
+      { id: 'dark', name: '미드나잇 다크', group: '베이직', desc: '기본 다크 모드', swatch: ['#0A0A0C', '#16161A', '#6366F1'], barColor: '#0A0A0C' },
+      { id: 'light', name: '미니멀 화이트', group: '베이직', desc: '깔끔한 라이트 모드', swatch: ['#F7F8FA', '#FFFFFF', '#4F46E5'], barColor: '#F7F8FA' },
+      { id: 'paper', name: '웜 페이퍼', group: '베이직', desc: '따뜻한 다이어리 감성', swatch: ['#F6F1E7', '#FDFBF7', '#B45309'], barColor: '#F6F1E7' },
+      { id: 'navy', name: '딥 네이비', group: '베이직', desc: '차분한 밤하늘 톤', swatch: ['#0B1120', '#151F36', '#0EA5E9'], barColor: '#0B1120' },
+      { id: 'lavender', name: '소프트 라벤더', group: '베이직', desc: '부드러운 파스텔 톤', swatch: ['#F6F4FE', '#FFFFFF', '#7C3AED'], barColor: '#F6F4FE' },
+      { id: 'spring', name: '🌸 봄 무드 (블라썸)', group: '사계절 무드 에디션', desc: '포근한 벚꽃 핑크 톤', swatch: ['#FFF6F8', '#FDEBF1', '#E11D48'], barColor: '#FFF6F8' },
+      { id: 'summer', name: '🌊 여름 무드 (오션)', group: '사계절 무드 에디션', desc: '청량한 하늘빛 바다 톤', swatch: ['#F0FAFE', '#DCF2FC', '#0284C7'], barColor: '#F0FAFE' },
+      { id: 'autumn', name: '🍁 가을 무드 (메이플)', group: '사계절 무드 에디션', desc: '깊고 따뜻한 단풍 톤', swatch: ['#FAF2EA', '#F4E6D8', '#C2410C'], barColor: '#FAF2EA' },
+      { id: 'winter', name: '❄️ 겨울 무드 (프로스트)', group: '사계절 무드 에디션', desc: '맑고 서늘한 설경 톤', swatch: ['#F1F5FA', '#DCEAFE', '#3B82F6'], barColor: '#F1F5FA' },
+      { id: 'forest', name: '🌲 포레스트 다크', group: '스페셜 무드', desc: '눈이 편안한 딥 그린', swatch: ['#09140F', '#12241B', '#10B981'], barColor: '#09140F' },
+      { id: 'espresso', name: '☕ 에스프레소', group: '스페셜 무드', desc: '고급스러운 모카 다크', swatch: ['#150F0C', '#241A15', '#D97706'], barColor: '#150F0C' },
+      { id: 'matcha', name: '🍵 말차 크림', group: '스페셜 무드', desc: '산뜻한 세이지 그린', swatch: ['#F3F8F2', '#E7F1E5', '#15803D'], barColor: '#F3F8F2' }
     ];
 
     function getTodayStr() {
@@ -798,9 +979,9 @@
         },
         calendar: {
           events: [
-            { id: 'ev_1', date: `${ymKey}-01`, title: '주택청약 자동이체 점검', memo: '매월 1일 자동이체 확인', allDay: true, start: '', end: '', color: '#38BDF8', repeatMonthly: true },
-            { id: 'ev_2', date: `${ymKey}-10`, title: '국민연금 자동', memo: '', allDay: true, start: '', end: '', color: '#60A5FA', repeatMonthly: true },
-            { id: 'ev_3', date: `${ymKey}-12`, title: '수입관리', memo: '가계부 및 예산 점검', allDay: true, start: '', end: '', color: '#34D399', repeatMonthly: true }
+            { id: 'ev_1', date: `${ymKey}-01`, title: '주택청약 자동이체 점검', memo: '매월 1일 자동이체 확인', allDay: true, start: '', end: '', color: '#38BDF8', repeatMonthly: true, excludedDates: [] },
+            { id: 'ev_2', date: `${ymKey}-10`, title: '국민연금 자동', memo: '', allDay: true, start: '', end: '', color: '#60A5FA', repeatMonthly: true, excludedDates: [] },
+            { id: 'ev_3', date: `${ymKey}-12`, title: '수입관리', memo: '가계부 및 예산 점검', allDay: true, start: '', end: '', color: '#34D399', repeatMonthly: true, excludedDates: [] }
           ],
           categories: [
             { id: 'cat_1', name: '학업', color: '#818CF8' },
@@ -869,7 +1050,7 @@
       ownState.theme = themeId;
       applyTheme(themeId);
       saveState();
-      openSettingsModal();
+      openSettingsThemes();
       showToast('디자인 템플릿이 변경되었습니다.');
     }
 
@@ -881,7 +1062,31 @@
       else dot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-500';
     }
 
-    function saveState() {
+    async function pushToCloudNow() {
+      if (!currentUser) return;
+      setSyncIndicator('syncing');
+      try {
+        await db.collection('users').doc(currentUser.uid).set({
+          profile: ownState.profile,
+          shareSettings: ownState.shareSettings,
+          theme: ownState.theme,
+          data: {
+            memos: ownState.memos,
+            timetables: ownState.timetables,
+            calendar: ownState.calendar,
+            habits: ownState.habits
+          },
+          lastEditor: CLIENT_ID,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        setSyncIndicator('synced');
+      } catch (err) {
+        console.error(err);
+        setSyncIndicator('offline');
+      }
+    }
+
+    function saveState(immediate = false) {
       if (isFriendMode()) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(ownState));
@@ -890,29 +1095,13 @@
       }
 
       if (currentUser) {
-        setSyncIndicator('syncing');
         clearTimeout(cloudSyncTimer);
-        cloudSyncTimer = setTimeout(async () => {
-          try {
-            await db.collection('users').doc(currentUser.uid).set({
-              profile: ownState.profile,
-              shareSettings: ownState.shareSettings,
-              theme: ownState.theme,
-              data: {
-                memos: ownState.memos,
-                timetables: ownState.timetables,
-                calendar: ownState.calendar,
-                habits: ownState.habits
-              },
-              lastEditor: CLIENT_ID,
-              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-            setSyncIndicator('synced');
-          } catch (err) {
-            console.error(err);
-            setSyncIndicator('offline');
-          }
-        }, 350);
+        if (immediate) {
+          pushToCloudNow();
+        } else {
+          setSyncIndicator('syncing');
+          cloudSyncTimer = setTimeout(pushToCloudNow, 350);
+        }
       }
     }
 
@@ -1066,7 +1255,7 @@
     });
 
     /* =========================================================================
-       TAB 5: LINKS (CUSTOM ENGLISH ID + FRIENDS & SHARING)
+       TAB 5: LINKS
     ========================================================================= */
     async function renderLinksTab() {
       updateAuthUI();
@@ -1180,10 +1369,7 @@
       }
 
       const formattedId = '@' + raw;
-      if (formattedId === userMeta.linkId) {
-        closeModal();
-        return;
-      }
+      if (formattedId === userMeta.linkId) { closeModal(); return; }
 
       try {
         const q = await db.collection('users').where('linkId', '==', formattedId).limit(1).get();
@@ -1234,22 +1420,14 @@
       const raw = inp.value.trim();
       if (!raw) { showToast('친구의 링크 ID를 입력해 주세요.'); return; }
 
-      // Support both DL-XXXXXX (uppercase) and @customid (lowercase)
-      let targetId = '';
-      if (/^dl-/i.test(raw)) {
-        targetId = raw.toUpperCase();
-      } else {
-        targetId = '@' + raw.replace(/^@+/, '').toLowerCase();
-      }
-
+      let targetId = /^dl-/i.test(raw) ? raw.toUpperCase() : ('@' + raw.replace(/^@+/, '').toLowerCase());
       if (targetId === userMeta.linkId) { showToast('본인의 링크 ID는 추가할 수 없습니다.'); return; }
 
       try {
         const q = await db.collection('users').where('linkId', '==', targetId).limit(1).get();
         if (q.empty) { showToast('해당 링크 ID를 가진 사용자가 없습니다.'); return; }
 
-        const targetDoc = q.docs[0];
-        const targetUid = targetDoc.id;
+        const targetUid = q.docs[0].id;
         if (userMeta.friends.includes(targetUid)) { showToast('이미 연결된 친구입니다.'); return; }
         if (userMeta.outgoingRequests.includes(targetUid)) { showToast('이미 요청을 보낸 상태입니다.'); return; }
 
@@ -1486,16 +1664,48 @@
     }
 
     /* =========================================================================
-       SETTINGS MODAL (Design Templates + Backup/Restore/Reset)
+       SETTINGS MODAL (Categorized Menu -> Themes / Info & Data)
     ========================================================================= */
     function openSettingsModal() {
+      const curThemeObj = THEMES.find(t => t.id === (ownState.theme || 'dark')) || THEMES[0];
+      openModal('설정', `
+        <div class="space-y-2.5">
+          <button onclick="openSettingsThemes()" class="w-full flex items-center justify-between p-3.5 rounded-2xl t-input t-card-hover border transition text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl t-sub border flex items-center justify-center text-lg">🎨</div>
+              <div>
+                <div class="text-sm font-bold t-text">디자인 템플릿</div>
+                <div class="text-xs t-muted mt-0.5">현재 적용: ${curThemeObj.name} · 총 ${THEMES.length}종</div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 t-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <button onclick="openSettingsDataInfo()" class="w-full flex items-center justify-between p-3.5 rounded-2xl t-input t-card-hover border transition text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl t-sub border flex items-center justify-center text-lg">💾</div>
+              <div>
+                <div class="text-sm font-bold t-text">정보 및 데이터 관리</div>
+                <div class="text-xs t-muted mt-0.5">백업 파일 저장 · 복원 · 초기화</div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 t-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      `);
+    }
+
+    function openSettingsThemes() {
       const currentTheme = ownState.theme || 'dark';
-      openModal('설정 · 디자인 템플릿 · 백업', `
-        <div class="space-y-4">
-          <div class="space-y-2">
-            <div class="text-xs font-bold t-text">디자인 템플릿 선택</div>
-            <div class="grid grid-cols-1 gap-2">
-              ${THEMES.map(t => `
+      const groups = ['베이직', '사계절 무드 에디션', '스페셜 무드'];
+
+      const groupsHtml = groups.map(grp => {
+        const items = THEMES.filter(t => t.group === grp);
+        return `
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold t-muted px-1">${grp}</div>
+            <div class="grid grid-cols-1 gap-1.5">
+              ${items.map(t => `
                 <button onclick="setTheme('${t.id}')" class="flex items-center justify-between p-2.5 rounded-xl border transition text-left ${currentTheme === t.id ? 'border-indigo-500 ring-1 ring-indigo-500 t-sub' : 't-input t-card-hover'}">
                   <div class="flex items-center gap-2.5">
                     <div class="flex -space-x-1">
@@ -1506,13 +1716,39 @@
                       <div class="text-[10.5px] t-muted">${t.desc}</div>
                     </div>
                   </div>
-                  ${currentTheme === t.id ? `<span class="text-[11px] font-bold t-accent-text">적용 중</span>` : ''}
+                  ${currentTheme === t.id ? `<span class="text-[11px] font-bold t-accent-text shrink-0">적용 중</span>` : ''}
                 </button>
               `).join('')}
             </div>
           </div>
+        `;
+      }).join('');
 
-          <div class="pt-3 border-t t-border space-y-2.5">
+      openModal('디자인 템플릿', `
+        <div class="space-y-3.5">
+          <button onclick="openSettingsModal()" class="inline-flex items-center gap-1 text-xs font-semibold t-accent-text hover:opacity-80">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            설정 메뉴로 돌아가기
+          </button>
+          ${groupsHtml}
+        </div>
+      `);
+    }
+
+    function openSettingsDataInfo() {
+      openModal('정보 및 데이터 관리', `
+        <div class="space-y-4">
+          <button onclick="openSettingsModal()" class="inline-flex items-center gap-1 text-xs font-semibold t-accent-text hover:opacity-80">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            설정 메뉴로 돌아가기
+          </button>
+
+          <div class="t-sub border rounded-xl p-3 space-y-1">
+            <div class="text-xs font-bold t-text">DAYLOG 앱 정보</div>
+            <div class="text-[11px] t-muted">클라우드 연동 상태: ${currentUser ? 'Google 계정 연동 중 (' + escapeHtml(currentUser.email || '') + ')' : '로컬 저장 모드 (비로그인)'}</div>
+          </div>
+
+          <div class="space-y-2.5">
             <div class="text-xs font-bold t-text">데이터 백업 및 복원</div>
             <p class="text-[11px] t-muted leading-relaxed">
               구글 로그인 시 클라우드에 자동 저장되며, 별도로 JSON 파일로도 보관할 수 있습니다.
@@ -1541,7 +1777,7 @@
           <p class="text-xs text-red-500 font-medium">정말로 모든 기록을 삭제하고 초기화할까요?</p>
           <div class="flex gap-2">
             <button onclick="confirmResetData()" class="flex-1 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold">초기화 실행</button>
-            <button onclick="openSettingsModal()" class="flex-1 py-1.5 rounded-lg t-input border t-text-sub text-xs">취소</button>
+            <button onclick="openSettingsDataInfo()" class="flex-1 py-1.5 rounded-lg t-input border t-text-sub text-xs">취소</button>
           </div>
         </div>
       `;
@@ -1553,7 +1789,7 @@
       ownState = createDefaultState();
       ownState.theme = keepTheme; ownState.profile = keepProfile;
       friendViewData = null;
-      saveState(); closeModal(); renderProfileBar(); switchTab(ownState.activeTab);
+      saveState(true); closeModal(); renderProfileBar(); switchTab(ownState.activeTab);
       showToast('모든 기록이 초기화되었습니다.');
     }
 
@@ -1575,7 +1811,7 @@
           if (!imported.calendar || !imported.timetables) throw new Error('Invalid');
           ownState = mergeWithDefaults(imported);
           friendViewData = null; applyTheme(ownState.theme);
-          saveState(); closeModal(); renderProfileBar(); switchTab(ownState.activeTab);
+          saveState(true); closeModal(); renderProfileBar(); switchTab(ownState.activeTab);
           showToast('데이터가 성공적으로 복원되었습니다.');
         } catch (err) { showToast('올바른 백업 파일이 아닙니다.'); }
       };
@@ -1656,7 +1892,7 @@
     document.getElementById('memo-editor').addEventListener('input', scheduleMemoSave);
 
     /* =========================================================================
-       TAB 2: 하루 일과 시간표
+       TAB 2: 하루 일과 시간표 (Empty Cell Click-to-Add Removed)
     ========================================================================= */
     function getActivePreset() { return getViewState().timetables.presets[0]; }
     function timeToMinutes(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
@@ -1716,12 +1952,10 @@
 
       visibleDays.forEach(dayIdx => {
         gridHtml += `<div class="relative border-r t-border-soft last:border-r-0">`;
+        // Empty hour slots: NO onclick, NO hover effect (Add only via '+ 일정 추가' button)
         for (let h = tt.startHour; h < tt.endHour; h++) {
           const top = (h - tt.startHour) * hourHeight;
-          const startStr = `${String(h).padStart(2,'0')}:00`;
-          const endStr = `${String(Math.min(23, h+1)).padStart(2,'0')}:00`;
-          const clickAttr = readOnly ? '' : `onclick="openTimetableEventModal(null, ${dayIdx}, '${startStr}', '${endStr}')"`;
-          gridHtml += `<div ${clickAttr} class="absolute w-full border-b t-border-soft ${readOnly ? '' : 'hover:bg-indigo-500/5 cursor-pointer'}" style="top:${top}px; height:${hourHeight}px;"></div>`;
+          gridHtml += `<div class="absolute w-full border-b t-border-soft" style="top:${top}px; height:${hourHeight}px;"></div>`;
         }
 
         const dayEvents = preset.events.filter(ev => ev.days.includes(dayIdx));
@@ -1867,7 +2101,7 @@
     }
 
     /* =========================================================================
-       TAB 3: 모던 캘린더 & 카테고리별 할 일 (Time Clipping Fixed)
+       TAB 3: 모던 캘린더 & 카테고리별 할 일 (Reset Day Bug Fixed)
     ========================================================================= */
     let calYear = nowInit.getFullYear();
     let calMonth = nowInit.getMonth() + 1;
@@ -1901,9 +2135,10 @@
     function getEventsForDate(dateStr) {
       const cal = getViewState().calendar;
       const dayNum = Number(dateStr.split('-')[2]);
-      return cal.events.filter(ev => {
+      return (cal.events || []).filter(ev => {
+        if (Array.isArray(ev.excludedDates) && ev.excludedDates.includes(dateStr)) return false;
         if (ev.date === dateStr) return true;
-        if (ev.repeatMonthly) {
+        if (ev.repeatMonthly && ev.date) {
           const evDay = Number(ev.date.split('-')[2]);
           return evDay === dayNum && dateStr >= ev.date;
         }
@@ -1936,7 +2171,7 @@
         const isSelected = dStr === calSelectedDate;
         const isToday = dStr === todayStr;
 
-        const dayTodos = cal.todos.filter(t => t.date === dStr);
+        const dayTodos = (cal.todos || []).filter(t => t.date === dStr);
         const totalTodos = dayTodos.length;
         const doneTodos = dayTodos.filter(t => t.done).length;
         const allTodosDone = totalTodos > 0 && doneTodos === totalTodos;
@@ -1997,7 +2232,7 @@
           <div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 space-y-1.5">
             <div class="text-sm font-bold text-red-500">${y}년 ${m}월 ${d}일 (${wd}) 기록을 모두 삭제할까요?</div>
             <p class="text-xs t-text-sub leading-relaxed">
-              이 날짜에 등록된 <b>모든 일정</b>과 <b>카테고리별 할 일</b>이 한 번에 삭제됩니다. 삭제된 기록은 되돌릴 수 없습니다.
+              이 날짜에 표시된 <b>모든 일정</b>(반복 일정 포함)과 <b>카테고리별 할 일</b>이 한 번에 비워집니다.
             </p>
           </div>
           <div class="flex gap-2">
@@ -2008,10 +2243,36 @@
       `);
     }
 
+    // Fixed: Handles normal events, monthly repeating events from earlier months, todos, and immediate cloud sync
     function confirmResetSelectedDay() {
-      ownState.calendar.events = ownState.calendar.events.filter(ev => ev.date !== calSelectedDate);
-      ownState.calendar.todos = ownState.calendar.todos.filter(t => t.date !== calSelectedDate);
-      saveState(); closeModal(); renderCalendarTab(); showToast('선택한 날짜의 일정과 할 일이 초기화되었습니다.');
+      const targetDate = calSelectedDate;
+      const targetDayNum = Number(targetDate.split('-')[2]);
+
+      const nextEvents = [];
+      (ownState.calendar.events || []).forEach(ev => {
+        if (ev.date === targetDate) {
+          // Drop events originally created on this exact date
+          return;
+        }
+        if (ev.repeatMonthly && ev.date) {
+          const evDay = Number(ev.date.split('-')[2]);
+          if (evDay === targetDayNum && targetDate >= ev.date) {
+            const excluded = Array.isArray(ev.excludedDates) ? [...ev.excludedDates] : [];
+            if (!excluded.includes(targetDate)) excluded.push(targetDate);
+            nextEvents.push({ ...ev, excludedDates: excluded });
+            return;
+          }
+        }
+        nextEvents.push(ev);
+      });
+
+      ownState.calendar.events = nextEvents;
+      ownState.calendar.todos = (ownState.calendar.todos || []).filter(t => String(t.date).trim() !== targetDate);
+
+      saveState(true); // Immediate sync to localStorage & Firestore
+      closeModal();
+      renderCalendarTab();
+      showToast('선택한 날짜의 일정과 할 일이 모두 비워졌습니다.');
     }
 
     function renderCalSelectedDetail() {
@@ -2042,7 +2303,7 @@
 
       const catContainer = document.getElementById('cal-categories-todos');
       catContainer.innerHTML = cal.categories.map(cat => {
-        const todos = cal.todos.filter(t => t.date === calSelectedDate && t.categoryId === cat.id);
+        const todos = (cal.todos || []).filter(t => t.date === calSelectedDate && t.categoryId === cat.id);
         return `
           <div class="space-y-2">
             <div class="inline-flex items-center gap-2 t-card border rounded-full pl-3.5 ${readOnly ? 'pr-3.5' : 'pr-1.5'} py-1.5">
@@ -2127,7 +2388,6 @@
             <input id="cal-ev-title" type="text" value="${ev ? escapeHtml(ev.title) : ''}" placeholder="제목" class="w-full bg-transparent text-xl font-bold t-text focus:outline-none" />
           </div>
 
-          <!-- Spacious 2-Row Time Card (No Clipping on Mobile) -->
           <div class="t-input border rounded-2xl p-3 space-y-2.5">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -2195,14 +2455,14 @@
         const idx = ownState.calendar.events.findIndex(x => x.id === evId);
         if (idx >= 0) ownState.calendar.events[idx] = { ...ownState.calendar.events[idx], title, allDay, start, end, repeatMonthly, memo, color };
       } else {
-        ownState.calendar.events.push({ id: 'ev_' + Date.now(), date: calSelectedDate, title, allDay, start, end, repeatMonthly, memo, color });
+        ownState.calendar.events.push({ id: 'ev_' + Date.now(), date: calSelectedDate, title, allDay, start, end, repeatMonthly, memo, color, excludedDates: [] });
       }
       saveState(); closeModal(); renderCalendarTab(); showToast('일정이 저장되었습니다.');
     }
 
     function deleteCalEvent(evId) {
       ownState.calendar.events = ownState.calendar.events.filter(x => x.id !== evId);
-      saveState(); closeModal(); renderCalendarTab(); showToast('일정이 삭제되었습니다.');
+      saveState(true); closeModal(); renderCalendarTab(); showToast('일정이 삭제되었습니다.');
     }
 
     function openCategoryManagerModal() {
@@ -2417,7 +2677,7 @@
     function openHabitModal(habitId = null) {
       if (isFriendMode()) return;
       const h = habitId ? ownState.habits.items.find(x => x.id === habitId) : null;
-      const emoji = h ? h.emoji : HABIT_EMOJIS[0]; // Default is '✨'
+      const emoji = h ? h.emoji : HABIT_EMOJIS[0];
       const color = h ? h.color : COLOR_PALETTE[3];
       const group = h ? h.group : '아침';
       const days = h ? h.days : [0,1,2,3,4,5,6];
@@ -2492,11 +2752,11 @@
 
     function deleteHabit(habitId) {
       ownState.habits.items = ownState.habits.items.filter(x => x.id !== habitId);
-      saveState(); closeModal(); renderHabitsTab(); showToast('루틴이 삭제되었습니다.');
+      saveState(true); closeModal(); renderHabitsTab(); showToast('루틴이 삭제되었습니다.');
     }
 
     /* =========================================================================
-       AUTO DATE ROLLOVER & INIT (With Splash Fade-Out)
+       AUTO DATE ROLLOVER & INIT
     ========================================================================= */
     let lastKnownToday = getTodayStr();
     function checkDateRollover() {
@@ -2533,7 +2793,6 @@
       }
       switchTab(ownState.activeTab || 'calendar');
 
-      // Splash screen fade-out
       const splash = document.getElementById('splash-screen');
       if (splash) {
         setTimeout(() => {
