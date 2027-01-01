@@ -2,8 +2,18 @@
 <html lang="ko" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>DAYLOG — 루틴 · 시간표 · 일정 · 링크</title>
+
+  <!-- PWA & Mobile App Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DAYLOG" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0A0A0C" id="meta-theme-color" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230A0A0C'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366F1'/%3E%3Cstop offset='100%25' stop-color='%23A855F7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='260' fill='url(%23g)'%3ED%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230A0A0C'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366F1'/%3E%3Cstop offset='100%25' stop-color='%23A855F7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='260' fill='url(%23g)'%3ED%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22DAYLOG%22%2C%22short_name%22%3A%22DAYLOG%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230A0A0C%22%2C%22theme_color%22%3A%22%230A0A0C%22%2C%22start_url%22%3A%22.%22%7D" />
 
   <!-- Pretendard Font CDN -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -12,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;600&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Merriweather:wght@400;700&family=Montserrat:wght@500;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
 
-  <!-- Firebase Compat SDKs (App, Auth, Firestore) -->
+  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -149,7 +159,6 @@
       --time-icon-filter: invert(0);
     }
 
-    /* Theme Utility Classes */
     .t-outer { background-color: var(--bg-outer); color: var(--text-main); }
     .t-app { background-color: var(--bg-app); border-color: var(--border); }
     .t-header { background-color: var(--bg-header); border-color: var(--border); }
@@ -196,6 +205,15 @@
     }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
+    /* Splash Screen Animation */
+    @keyframes splashPop {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .splash-logo-anim {
+      animation: splashPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     /* Rewarding Gold Completion Effect */
     @keyframes goldGlowPulse {
       0%, 100% {
@@ -216,28 +234,31 @@
 </head>
 <body class="min-h-screen flex justify-center t-outer antialiased">
 
+  <!-- App Launch Splash Screen (Fade-out) -->
+  <div id="splash-screen" class="fixed inset-0 z-[200] flex flex-col items-center justify-center transition-opacity duration-500 ease-out" style="background-color: var(--bg-app);">
+    <div class="splash-logo-anim flex flex-col items-center gap-3">
+      <div class="text-4xl font-black tracking-[0.22em] bg-gradient-to-r from-indigo-400 via-purple-400 to-amber-300 bg-clip-text text-transparent">
+        DAYLOG
+      </div>
+      <div class="w-10 h-[2px] rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 opacity-80"></div>
+      <div class="text-xs font-medium t-muted tracking-widest">나의 하루를 기록하고 연결하다</div>
+    </div>
+  </div>
+
   <!-- Main Mobile-First App Shell -->
   <div id="app-shell" class="w-full max-w-[520px] min-h-screen t-app md:border-x md:shadow-2xl flex flex-col relative">
 
-    <!-- Top Header -->
+    <!-- Top Header (Checkmark circle removed) -->
     <header class="sticky top-0 z-30 t-header backdrop-blur-md border-b px-4 py-2.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-amber-400 flex items-center justify-center shadow-sm">
-          <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] font-extrabold tracking-wider t-accent-text">DAYLOG</span>
+          <span id="sync-dot" title="클라우드 동기화 상태" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
         </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-extrabold tracking-wider t-accent-text">DAYLOG</span>
-            <span id="sync-dot" title="클라우드 동기화 상태" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
-          </div>
-          <h1 id="header-title" class="text-[14px] font-bold tracking-tight t-text leading-tight">일정 · 할일</h1>
-        </div>
+        <h1 id="header-title" class="text-[15px] font-bold tracking-tight t-text leading-tight">일정 · 할일</h1>
       </div>
 
       <div class="flex items-center gap-1.5">
-        <!-- Login / Cloud Status Button -->
         <button id="auth-header-btn" onclick="handleAuthButtonClick()" class="px-2.5 py-1.5 rounded-xl t-card t-card-hover border text-xs font-semibold t-accent-text transition flex items-center gap-1">
           로그인
         </button>
@@ -308,7 +329,6 @@
           <span id="memo-save-status" class="text-[11px] font-medium text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">자동 저장됨</span>
         </div>
 
-        <!-- Rich Text Toolbar -->
         <div id="memo-toolbar" class="t-card border rounded-2xl p-2 space-y-2">
           <div class="flex flex-wrap items-center gap-1">
             <button onmousedown="event.preventDefault()" onclick="execMemoCmd('bold')" class="px-2.5 py-1.5 rounded-lg t-input t-card-hover text-sm font-bold border" title="굵게">B</button>
@@ -404,10 +424,10 @@
       <!-- ==================== TAB 2: 하루 일과 시간표 ==================== -->
       <section id="tab-timetable" class="tab-panel hidden px-2 py-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 t-card border rounded-2xl p-2.5">
-          <div class="flex items-center gap-1.5 flex-1 min-w-[140px]">
+          <div class="flex items-center gap-1.5 flex-1 min-w-[120px]">
             <select id="tt-group-select" onchange="switchTimetableGroup(this.value)" class="flex-1 t-input border text-sm font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none">
-              <option value="weekday">평일 (월~금)</option>
-              <option value="weekend">주말 (토~일)</option>
+              <option value="weekday">평일</option>
+              <option value="weekend">주말</option>
             </select>
           </div>
           <div class="flex items-center gap-1.5">
@@ -539,12 +559,15 @@
         <div id="links-logged-in" class="hidden space-y-4">
           <!-- My Link ID & Privacy Card -->
           <div class="t-card border rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
                 <div class="text-[11px] t-muted">내 고유 링크 ID</div>
-                <div id="my-link-id-display" class="text-lg font-extrabold tracking-wider t-accent-text mt-0.5">DL-XXXXXX</div>
+                <div id="my-link-id-display" class="text-lg font-extrabold tracking-wide t-accent-text mt-0.5 truncate">DL-XXXXXX</div>
               </div>
-              <button onclick="copyMyLinkId()" class="px-3 py-1.5 rounded-xl t-input t-card-hover border text-xs font-semibold t-text-sub transition">ID 복사</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openEditLinkIdModal()" class="px-2.5 py-1.5 rounded-xl t-input t-card-hover border text-xs font-semibold t-accent-text transition">ID 변경</button>
+                <button onclick="copyMyLinkId()" class="px-2.5 py-1.5 rounded-xl t-input t-card-hover border text-xs font-semibold t-text-sub transition">복사</button>
+              </div>
             </div>
 
             <div class="pt-3 border-t t-border-soft space-y-2.5">
@@ -576,7 +599,7 @@
           <div class="t-card border rounded-2xl p-4 space-y-2.5">
             <div class="text-xs font-bold t-text">새 친구 링크 추가</div>
             <div class="flex gap-2">
-              <input id="add-friend-id-input" type="text" placeholder="친구의 링크 ID 입력 (예: DL-A1B2C3)" class="flex-1 t-input border rounded-xl px-3 py-2 text-xs uppercase focus:outline-none" />
+              <input id="add-friend-id-input" type="text" placeholder="친구의 링크 ID 입력 (예: @junhee 또는 DL-...)" class="flex-1 t-input border rounded-xl px-3 py-2 text-xs focus:outline-none" />
               <button onclick="sendFriendRequest()" class="px-4 py-2 rounded-xl t-accent-bg text-xs font-semibold shrink-0 transition">요청</button>
             </div>
           </div>
@@ -686,10 +709,9 @@
       incomingRequests: [],
       outgoingRequests: []
     };
-    let friendProfilesCache = {};
 
     /* =========================================================================
-       STATE & PERSISTENCE (localStorage + Firestore Real-time Sync)
+       STATE & CONSTANTS
     ========================================================================= */
     const STORAGE_KEY = 'MY_DAY_APP_V1';
     const DAYS_KO = ['월', '화', '수', '목', '금', '토', '일'];
@@ -697,43 +719,38 @@
       '#818CF8', '#60A5FA', '#38BDF8', '#34D399', '#A3E635',
       '#FBBF24', '#FB923C', '#F87171', '#F472B6', '#A78BFA'
     ];
+    // Universal default icon '✨' placed first!
     const HABIT_EMOJIS = [
-      '💧', '🏃', '📖', '🧘', '💊', '✍️', '💪', '🛏️', '🥗', '💻', '🇬🇧', '🎵',
+      '✨', '💧', '🏃', '📖', '🧘', '💊', '✍️', '💪', '🛏️', '🥗', '💻', '🇬🇧', '🎵',
       '☀️', '🌙', '🪥', '🚿', '🧴', '🧹', '🧺', '🍳', '☕', '🍎', '🚫', '🚶',
       '🚴', '🏊', '🏋️', '🤸', '📚', '📝', '🎯', '💰', '📈', '🎹', '🎨', '📷',
       '🧠', '📱', '🌱', '🙏'
     ];
     const THEMES = [
-      { id: 'dark', name: '미드나잇 다크', desc: '기본 다크 모드', swatch: ['#0A0A0C', '#16161A', '#6366F1'] },
-      { id: 'light', name: '미니멀 화이트', desc: '깔끔한 라이트 모드', swatch: ['#F7F8FA', '#FFFFFF', '#4F46E5'] },
-      { id: 'paper', name: '웜 페이퍼', desc: '따뜻한 다이어리 감성', swatch: ['#F6F1E7', '#FDFBF7', '#B45309'] },
-      { id: 'navy', name: '딥 네이비', desc: '차분한 밤하늘 톤', swatch: ['#0B1120', '#151F36', '#0EA5E9'] },
-      { id: 'lavender', name: '소프트 라벤더', desc: '부드러운 파스텔 톤', swatch: ['#F6F4FE', '#FFFFFF', '#7C3AED'] }
+      { id: 'dark', name: '미드나잇 다크', desc: '기본 다크 모드', swatch: ['#0A0A0C', '#16161A', '#6366F1'], barColor: '#0A0A0C' },
+      { id: 'light', name: '미니멀 화이트', desc: '깔끔한 라이트 모드', swatch: ['#F7F8FA', '#FFFFFF', '#4F46E5'], barColor: '#F7F8FA' },
+      { id: 'paper', name: '웜 페이퍼', desc: '따뜻한 다이어리 감성', swatch: ['#F6F1E7', '#FDFBF7', '#B45309'], barColor: '#F6F1E7' },
+      { id: 'navy', name: '딥 네이비', desc: '차분한 밤하늘 톤', swatch: ['#0B1120', '#151F36', '#0EA5E9'], barColor: '#0B1120' },
+      { id: 'lavender', name: '소프트 라벤더', desc: '부드러운 파스텔 톤', swatch: ['#F6F4FE', '#FFFFFF', '#7C3AED'], barColor: '#F6F4FE' }
     ];
 
     function getTodayStr() {
       const d = new Date();
       return formatDateStr(d.getFullYear(), d.getMonth() + 1, d.getDate());
     }
-
     function formatDateStr(y, m, d) {
       return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     }
-
     function parseDateStr(str) {
       const [y, m, d] = str.split('-').map(Number);
       return new Date(y, m - 1, d);
     }
-
     function getKoreanWeekday(dateStr) {
-      const d = parseDateStr(dateStr);
-      return DAYS_KO[(d.getDay() + 6) % 7];
+      return DAYS_KO[(parseDateStr(dateStr).getDay() + 6) % 7];
     }
-
     function getMondayIndex(dateObj) {
       return (dateObj.getDay() + 6) % 7;
     }
-
     function generateLinkId() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let res = 'DL-';
@@ -802,9 +819,7 @@
             { id: 'hb_2', name: '30분 운동하기', emoji: '🏃', color: '#34D399', group: '저녁', days: [0,1,2,3,4,5,6] },
             { id: 'hb_3', name: '책 20페이지 읽기', emoji: '📖', color: '#A78BFA', group: '언제든', days: [0,1,2,3,4,5,6] }
           ],
-          logs: {
-            [today]: ['hb_1']
-          }
+          logs: { [today]: ['hb_1'] }
         }
       };
     }
@@ -844,8 +859,10 @@
     }
 
     function applyTheme(themeId) {
-      const valid = THEMES.some(t => t.id === themeId) ? themeId : 'dark';
-      document.documentElement.setAttribute('data-theme', valid);
+      const themeObj = THEMES.find(t => t.id === themeId) || THEMES[0];
+      document.documentElement.setAttribute('data-theme', themeObj.id);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', themeObj.barColor);
     }
 
     function setTheme(themeId) {
@@ -947,7 +964,7 @@
             </div>
             <div class="flex items-center justify-between t-sub border rounded-xl px-3 py-2.5">
               <span class="text-xs t-muted">내 링크 ID</span>
-              <span class="text-xs font-extrabold t-accent-text">${userMeta.linkId}</span>
+              <span class="text-xs font-extrabold t-accent-text">${escapeHtml(userMeta.linkId)}</span>
             </div>
             <p class="text-[11px] t-muted leading-relaxed">
               클라우드 실시간 동기화가 켜져 있습니다. 로그아웃하지 않는 이상 로그인 상태가 자동 유지됩니다.
@@ -984,14 +1001,9 @@
       const snap = await userRef.get();
 
       if (!snap.exists) {
-        // First time cloud setup: inherit local data + Google profile defaults
         const newLinkId = generateLinkId();
-        if (ownState.profile.name === '나의 프로필' && user.displayName) {
-          ownState.profile.name = user.displayName;
-        }
-        if (!ownState.profile.avatar && user.photoURL) {
-          ownState.profile.avatar = user.photoURL;
-        }
+        if (ownState.profile.name === '나의 프로필' && user.displayName) ownState.profile.name = user.displayName;
+        if (!ownState.profile.avatar && user.photoURL) ownState.profile.avatar = user.photoURL;
         await userRef.set({
           uid: user.uid,
           email: user.email || '',
@@ -1013,7 +1025,6 @@
         });
       }
 
-      // Start Real-time Listener
       if (userDocUnsubscribe) userDocUnsubscribe();
       let isInitialSnap = true;
       userDocUnsubscribe = userRef.onSnapshot((doc) => {
@@ -1026,10 +1037,8 @@
           outgoingRequests: d.outgoingRequests || []
         };
 
-        // Show badge on Links tab if there are pending requests
         document.getElementById('nav-req-dot').classList.toggle('hidden', userMeta.incomingRequests.length === 0);
 
-        // Apply remote state if initial load OR updated from another device
         if (isInitialSnap || d.lastEditor !== CLIENT_ID) {
           isInitialSnap = false;
           ownState = mergeWithDefaults({
@@ -1057,7 +1066,7 @@
     });
 
     /* =========================================================================
-       TAB 5: LINKS (FRIENDS & REAL-TIME SHARING)
+       TAB 5: LINKS (CUSTOM ENGLISH ID + FRIENDS & SHARING)
     ========================================================================= */
     async function renderLinksTab() {
       updateAuthUI();
@@ -1075,7 +1084,6 @@
       grid.classList.toggle('opacity-40', !!ss.shareAll);
       grid.classList.toggle('pointer-events-none', !!ss.shareAll);
 
-      // Incoming Requests
       const reqBox = document.getElementById('incoming-requests-box');
       const reqList = document.getElementById('incoming-requests-list');
       if (userMeta.incomingRequests.length > 0) {
@@ -1101,7 +1109,6 @@
         reqBox.classList.add('hidden');
       }
 
-      // Connected Friends
       const friendsCount = userMeta.friends.length;
       document.getElementById('friends-count-badge').textContent = `${friendsCount}명`;
       const container = document.getElementById('friends-list-container');
@@ -1111,7 +1118,6 @@
         return;
       }
 
-      // Fetch friend summaries
       const cards = await Promise.all(userMeta.friends.map(async (fUid) => {
         try {
           const fSnap = await db.collection('users').doc(fUid).get();
@@ -1139,11 +1145,62 @@
               </div>
             </div>
           `;
-        } catch (e) {
-          return '';
-        }
+        } catch (e) { return ''; }
       }));
       container.innerHTML = cards.join('');
+    }
+
+    function openEditLinkIdModal() {
+      if (!currentUser) return;
+      const curRaw = (userMeta.linkId || '').startsWith('@') ? userMeta.linkId.slice(1) : '';
+      openModal('내 링크 ID 변경', `
+        <div class="space-y-3.5">
+          <p class="text-xs t-muted leading-relaxed">
+            영문 소문자, 숫자, 밑줄(_), 점(.)을 사용해 나만의 ID를 설정할 수 있습니다. (3~20자)
+          </p>
+          <div class="flex items-center t-input border rounded-xl px-3 py-2 gap-1">
+            <span class="text-sm font-bold t-accent-text">@</span>
+            <input id="custom-link-id-input" type="text" maxlength="20" value="${escapeHtml(curRaw)}" placeholder="예: junhee" class="flex-1 bg-transparent text-sm t-text focus:outline-none lowercase" />
+          </div>
+          <div id="custom-link-id-err" class="hidden text-xs text-rose-500"></div>
+          <button onclick="saveCustomLinkId()" class="w-full py-2.5 rounded-xl t-accent-bg text-sm font-semibold transition">변경하기</button>
+        </div>
+      `);
+    }
+
+    async function saveCustomLinkId() {
+      if (!currentUser) return;
+      const raw = document.getElementById('custom-link-id-input').value.trim().replace(/^@+/, '').toLowerCase();
+      const errEl = document.getElementById('custom-link-id-err');
+
+      if (!/^[a-z0-9_.]{3,20}$/.test(raw)) {
+        errEl.textContent = '영문 소문자, 숫자, 밑줄(_), 점(.)으로 3~20자 이내로 입력해 주세요.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const formattedId = '@' + raw;
+      if (formattedId === userMeta.linkId) {
+        closeModal();
+        return;
+      }
+
+      try {
+        const q = await db.collection('users').where('linkId', '==', formattedId).limit(1).get();
+        if (!q.empty && q.docs[0].id !== currentUser.uid) {
+          errEl.textContent = '이미 다른 사용자가 사용 중인 ID입니다.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        await db.collection('users').doc(currentUser.uid).update({ linkId: formattedId });
+        userMeta.linkId = formattedId;
+        closeModal();
+        renderLinksTab();
+        showToast(`링크 ID가 ${formattedId}로 변경되었습니다!`);
+      } catch (err) {
+        errEl.textContent = '변경 중 오류가 발생했습니다.';
+        errEl.classList.remove('hidden');
+      }
     }
 
     function copyMyLinkId() {
@@ -1174,8 +1231,17 @@
     async function sendFriendRequest() {
       if (!currentUser) return;
       const inp = document.getElementById('add-friend-id-input');
-      const targetId = inp.value.trim().toUpperCase();
-      if (!targetId) { showToast('친구의 링크 ID를 입력해 주세요.'); return; }
+      const raw = inp.value.trim();
+      if (!raw) { showToast('친구의 링크 ID를 입력해 주세요.'); return; }
+
+      // Support both DL-XXXXXX (uppercase) and @customid (lowercase)
+      let targetId = '';
+      if (/^dl-/i.test(raw)) {
+        targetId = raw.toUpperCase();
+      } else {
+        targetId = '@' + raw.replace(/^@+/, '').toLowerCase();
+      }
+
       if (targetId === userMeta.linkId) { showToast('본인의 링크 ID는 추가할 수 없습니다.'); return; }
 
       try {
@@ -1220,17 +1286,13 @@
           });
           showToast('친구와 링크되었습니다!');
         } else {
-          await db.collection('users').doc(currentUser.uid).update({
-            incomingRequests: updatedIncoming
-          });
+          await db.collection('users').doc(currentUser.uid).update({ incomingRequests: updatedIncoming });
           await db.collection('users').doc(fromUid).update({
             outgoingRequests: firebase.firestore.FieldValue.arrayRemove(currentUser.uid)
           });
           showToast('요청을 거절했습니다.');
         }
-      } catch (err) {
-        showToast('처리 중 오류가 발생했습니다.');
-      }
+      } catch (err) { showToast('처리 중 오류가 발생했습니다.'); }
     }
 
     function confirmRemoveFriend(fUid, fName) {
@@ -1248,17 +1310,11 @@
     async function removeFriend(fUid) {
       if (!currentUser) return;
       try {
-        await db.collection('users').doc(currentUser.uid).update({
-          friends: firebase.firestore.FieldValue.arrayRemove(fUid)
-        });
-        await db.collection('users').doc(fUid).update({
-          friends: firebase.firestore.FieldValue.arrayRemove(currentUser.uid)
-        });
+        await db.collection('users').doc(currentUser.uid).update({ friends: firebase.firestore.FieldValue.arrayRemove(fUid) });
+        await db.collection('users').doc(fUid).update({ friends: firebase.firestore.FieldValue.arrayRemove(currentUser.uid) });
         closeModal();
         showToast('링크가 해제되었습니다.');
-      } catch (err) {
-        showToast('해제 중 오류가 발생했습니다.');
-      }
+      } catch (err) { showToast('해제 중 오류가 발생했습니다.'); }
     }
 
     function openFriendView(friendUid) {
@@ -1267,9 +1323,7 @@
         if (!doc.exists) { exitFriendView(); return; }
         const d = doc.data();
         const ss = d.shareSettings || { shareAll: false, tabs: {} };
-        const allowedTabs = ss.shareAll
-          ? { memo: true, timetable: true, calendar: true, habits: true }
-          : (ss.tabs || {});
+        const allowedTabs = ss.shareAll ? { memo: true, timetable: true, calendar: true, habits: true } : (ss.tabs || {});
         friendViewData = {
           uid: friendUid,
           profile: d.profile || { name: '친구', bio: '', avatar: '' },
@@ -1278,8 +1332,7 @@
         };
         renderProfileBar();
         const firstAllowed = ['calendar', 'timetable', 'habits', 'memo'].find(t => allowedTabs[t]) || 'calendar';
-        const curTab = ownState.activeTab === 'links' ? firstAllowed : ownState.activeTab;
-        switchTab(curTab);
+        switchTab(ownState.activeTab === 'links' ? firstAllowed : ownState.activeTab);
       });
     }
 
@@ -1298,11 +1351,8 @@
     function renderProfileBar() {
       const p = isFriendMode() ? friendViewData.profile : ownState.profile;
       const avatarEl = document.getElementById('profile-avatar');
-      if (p.avatar) {
-        avatarEl.innerHTML = `<img src="${p.avatar}" alt="프로필" class="w-full h-full object-cover" />`;
-      } else {
-        avatarEl.innerHTML = `<span>${escapeHtml((p.name || '나').charAt(0))}</span>`;
-      }
+      if (p.avatar) avatarEl.innerHTML = `<img src="${p.avatar}" alt="프로필" class="w-full h-full object-cover" />`;
+      else avatarEl.innerHTML = `<span>${escapeHtml((p.name || '나').charAt(0))}</span>`;
       document.getElementById('profile-name').textContent = p.name || '사용자';
       document.getElementById('profile-bio').textContent = p.bio || '짧은 자기소개를 입력해 보세요.';
 
@@ -1310,9 +1360,7 @@
       document.getElementById('profile-edit-badge').classList.toggle('hidden', isFriendMode());
       document.getElementById('profile-actions').classList.toggle('hidden', isFriendMode());
       document.getElementById('friend-banner').classList.toggle('hidden', !isFriendMode());
-      if (isFriendMode()) {
-        document.getElementById('friend-banner-text').textContent = `${p.name}님의 기록을 보고 있습니다 (실시간)`;
-      }
+      if (isFriendMode()) document.getElementById('friend-banner-text').textContent = `${p.name}님의 기록을 보고 있습니다 (실시간)`;
     }
 
     let tempAvatarDataUrl = null;
@@ -1333,14 +1381,8 @@
               <button onclick="clearTempAvatar()" class="px-3 py-1.5 rounded-xl t-input border t-muted text-xs">기본으로</button>
             </div>
           </div>
-          <div>
-            <label class="block text-xs t-muted mb-1">이름 (닉네임)</label>
-            <input id="prof-name-input" type="text" maxlength="20" value="${escapeHtml(ownState.profile.name)}" class="w-full t-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs t-muted mb-1">짧은 자기소개</label>
-            <input id="prof-bio-input" type="text" maxlength="50" value="${escapeHtml(ownState.profile.bio)}" class="w-full t-input border rounded-xl px-3 py-2 text-sm focus:outline-none" />
-          </div>
+          <div><label class="block text-xs t-muted mb-1">이름 (닉네임)</label><input id="prof-name-input" type="text" maxlength="20" value="${escapeHtml(ownState.profile.name)}" class="w-full t-input border rounded-xl px-3 py-2 text-sm focus:outline-none" /></div>
+          <div><label class="block text-xs t-muted mb-1">짧은 자기소개</label><input id="prof-bio-input" type="text" maxlength="50" value="${escapeHtml(ownState.profile.bio)}" class="w-full t-input border rounded-xl px-3 py-2 text-sm focus:outline-none" /></div>
           <button onclick="saveProfile()" class="w-full py-2.5 rounded-xl t-accent-bg text-sm font-semibold transition">프로필 저장</button>
         </div>
       `);
@@ -1355,8 +1397,7 @@
         img.onload = function() {
           const canvas = document.createElement('canvas');
           const size = 160;
-          canvas.width = size;
-          canvas.height = size;
+          canvas.width = size; canvas.height = size;
           const ctx = canvas.getContext('2d');
           const minSide = Math.min(img.width, img.height);
           ctx.drawImage(img, (img.width - minSide)/2, (img.height - minSide)/2, minSide, minSide, 0, 0, size, size);
@@ -1378,10 +1419,7 @@
       const name = document.getElementById('prof-name-input').value.trim() || '사용자';
       const bio = document.getElementById('prof-bio-input').value.trim();
       ownState.profile = { name, bio, avatar: tempAvatarDataUrl };
-      saveState();
-      closeModal();
-      renderProfileBar();
-      showToast('프로필이 저장되었습니다.');
+      saveState(); closeModal(); renderProfileBar(); showToast('프로필이 저장되었습니다.');
     }
 
     /* =========================================================================
@@ -1400,14 +1438,12 @@
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = html;
       const bg = document.getElementById('modal-backdrop');
-      bg.classList.remove('hidden');
-      bg.classList.add('flex');
+      bg.classList.remove('hidden'); bg.classList.add('flex');
     }
 
     function closeModal() {
       const bg = document.getElementById('modal-backdrop');
-      bg.classList.add('hidden');
-      bg.classList.remove('flex');
+      bg.classList.add('hidden'); bg.classList.remove('flex');
     }
 
     const TAB_TITLES = {
@@ -1419,11 +1455,7 @@
     };
 
     function switchTab(tabName) {
-      if (tabName === 'links' && isFriendMode()) {
-        exitFriendView();
-        return;
-      }
-
+      if (tabName === 'links' && isFriendMode()) { exitFriendView(); return; }
       if (!isFriendMode()) {
         ownState.activeTab = tabName;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(ownState));
@@ -1460,7 +1492,6 @@
       const currentTheme = ownState.theme || 'dark';
       openModal('설정 · 디자인 템플릿 · 백업', `
         <div class="space-y-4">
-          <!-- Design Templates Section -->
           <div class="space-y-2">
             <div class="text-xs font-bold t-text">디자인 템플릿 선택</div>
             <div class="grid grid-cols-1 gap-2">
@@ -1481,15 +1512,12 @@
             </div>
           </div>
 
-          <!-- Backup & Restore Section -->
           <div class="pt-3 border-t t-border space-y-2.5">
             <div class="text-xs font-bold t-text">데이터 백업 및 복원</div>
             <p class="text-[11px] t-muted leading-relaxed">
               구글 로그인 시 클라우드에 자동 저장되며, 별도로 JSON 파일로도 보관할 수 있습니다.
             </p>
-            <button onclick="exportDataJSON()" class="w-full py-2.5 rounded-xl t-accent-bg text-xs font-semibold transition">
-              백업 파일 다운로드 (.json)
-            </button>
+            <button onclick="exportDataJSON()" class="w-full py-2.5 rounded-xl t-accent-bg text-xs font-semibold transition">백업 파일 다운로드 (.json)</button>
             <label class="block w-full py-2.5 rounded-xl t-input t-card-hover border text-center text-xs font-semibold t-text-sub cursor-pointer transition">
               백업 파일 불러오기 (복원)
               <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden" />
@@ -1523,13 +1551,9 @@
       const keepTheme = ownState.theme;
       const keepProfile = ownState.profile;
       ownState = createDefaultState();
-      ownState.theme = keepTheme;
-      ownState.profile = keepProfile;
+      ownState.theme = keepTheme; ownState.profile = keepProfile;
       friendViewData = null;
-      saveState();
-      closeModal();
-      renderProfileBar();
-      switchTab(ownState.activeTab);
+      saveState(); closeModal(); renderProfileBar(); switchTab(ownState.activeTab);
       showToast('모든 기록이 초기화되었습니다.');
     }
 
@@ -1537,11 +1561,8 @@
       const blob = new Blob([JSON.stringify(ownState, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `daylog-backup-${getTodayStr()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('백업 파일이 다운로드되었습니다.');
+      a.href = url; a.download = `daylog-backup-${getTodayStr()}.json`; a.click();
+      URL.revokeObjectURL(url); showToast('백업 파일이 다운로드되었습니다.');
     }
 
     function importDataJSON(e) {
@@ -1553,16 +1574,10 @@
           const imported = JSON.parse(ev.target.result);
           if (!imported.calendar || !imported.timetables) throw new Error('Invalid');
           ownState = mergeWithDefaults(imported);
-          friendViewData = null;
-          applyTheme(ownState.theme);
-          saveState();
-          closeModal();
-          renderProfileBar();
-          switchTab(ownState.activeTab);
+          friendViewData = null; applyTheme(ownState.theme);
+          saveState(); closeModal(); renderProfileBar(); switchTab(ownState.activeTab);
           showToast('데이터가 성공적으로 복원되었습니다.');
-        } catch (err) {
-          showToast('올바른 백업 파일이 아닙니다.');
-        }
+        } catch (err) { showToast('올바른 백업 파일이 아닙니다.'); }
       };
       reader.readAsText(file);
     }
@@ -1602,21 +1617,18 @@
       memoMonth = Number(document.getElementById('memo-month-select').value);
       renderMemoTab();
     }
-
     function shiftMemoMonth(delta) {
       memoMonth += delta;
       if (memoMonth < 1) { memoMonth = 12; memoYear--; }
       if (memoMonth > 12) { memoMonth = 1; memoYear++; }
       renderMemoTab();
     }
-
     function execMemoCmd(cmd, val = null) {
       if (isFriendMode()) return;
       document.getElementById('memo-editor').focus();
       document.execCommand(cmd, false, val);
       scheduleMemoSave();
     }
-
     function applyMemoFontSizePt(pt) {
       if (isFriendMode()) return;
       const editor = document.getElementById('memo-editor');
@@ -1630,7 +1642,6 @@
       });
       scheduleMemoSave();
     }
-
     function scheduleMemoSave() {
       if (isFriendMode()) return;
       const badge = document.getElementById('memo-save-status');
@@ -1642,7 +1653,6 @@
         badge.textContent = '자동 저장됨';
       }, 300);
     }
-
     document.getElementById('memo-editor').addEventListener('input', scheduleMemoSave);
 
     /* =========================================================================
@@ -1672,14 +1682,12 @@
 
       const dayPills = document.getElementById('tt-day-pills');
       if (tt.viewMode === 'day') {
-        dayPills.classList.remove('hidden');
-        dayPills.classList.add('flex');
+        dayPills.classList.remove('hidden'); dayPills.classList.add('flex');
         dayPills.innerHTML = DAYS_KO.map((d, i) => `
           <button onclick="selectTimetableDay(${i})" class="w-6 h-6 rounded-full text-[11px] font-semibold transition ${tt.selectedDay === i ? 't-accent-bg' : 't-card t-muted border'}">${d}</button>
         `).join('');
       } else {
-        dayPills.classList.add('hidden');
-        dayPills.classList.remove('flex');
+        dayPills.classList.add('hidden'); dayPills.classList.remove('flex');
       }
 
       const visibleDays = tt.viewMode === 'week'
@@ -1739,7 +1747,6 @@
             </div>
           `;
         });
-
         gridHtml += `</div>`;
       });
 
@@ -1836,8 +1843,7 @@
       const start = document.getElementById('tt-ev-start').value;
       const end = document.getElementById('tt-ev-end').value;
       const days = Array.from(document.querySelectorAll('.tt-ev-day:checked')).map(c => Number(c.value));
-      const colorEl = document.querySelector('input[name="tt-ev-color"]:checked');
-      const color = colorEl ? colorEl.value : COLOR_PALETTE[0];
+      const color = document.querySelector('input[name="tt-ev-color"]:checked')?.value || COLOR_PALETTE[0];
 
       const warn = document.getElementById('tt-ev-warn');
       if (!title) { warn.textContent = '일정 이름을 입력해 주세요.'; warn.classList.remove('hidden'); return; }
@@ -1851,23 +1857,17 @@
       } else {
         preset.events.push({ id: 'tt_' + Date.now(), title, location, memo, days, start, end, color });
       }
-      saveState();
-      closeModal();
-      renderTimetableTab();
-      showToast('시간표에 저장되었습니다.');
+      saveState(); closeModal(); renderTimetableTab(); showToast('시간표에 저장되었습니다.');
     }
 
     function deleteTimetableEvent(evId) {
       if (isFriendMode()) return;
       getActivePreset().events = getActivePreset().events.filter(x => x.id !== evId);
-      saveState();
-      closeModal();
-      renderTimetableTab();
-      showToast('일정이 삭제되었습니다.');
+      saveState(); closeModal(); renderTimetableTab(); showToast('일정이 삭제되었습니다.');
     }
 
     /* =========================================================================
-       TAB 3: 모던 캘린더 & 카테고리별 할 일
+       TAB 3: 모던 캘린더 & 카테고리별 할 일 (Time Clipping Fixed)
     ========================================================================= */
     let calYear = nowInit.getFullYear();
     let calMonth = nowInit.getMonth() + 1;
@@ -2011,10 +2011,7 @@
     function confirmResetSelectedDay() {
       ownState.calendar.events = ownState.calendar.events.filter(ev => ev.date !== calSelectedDate);
       ownState.calendar.todos = ownState.calendar.todos.filter(t => t.date !== calSelectedDate);
-      saveState();
-      closeModal();
-      renderCalendarTab();
-      showToast('선택한 날짜의 일정과 할 일이 초기화되었습니다.');
+      saveState(); closeModal(); renderCalendarTab(); showToast('선택한 날짜의 일정과 할 일이 초기화되었습니다.');
     }
 
     function renderCalSelectedDetail() {
@@ -2092,8 +2089,7 @@
       const text = inp.value.trim();
       if (!text) return;
       ownState.calendar.todos.push({ id: 'td_' + Date.now(), date: calSelectedDate, categoryId: catId, text, done: false });
-      saveState();
-      renderCalendarTab();
+      saveState(); renderCalendarTab();
     }
     function toggleTodoDone(todoId) {
       if (isFriendMode()) return;
@@ -2108,8 +2104,7 @@
     function deleteTodoItem(todoId) {
       if (isFriendMode()) return;
       ownState.calendar.todos = ownState.calendar.todos.filter(x => x.id !== todoId);
-      saveState();
-      renderCalendarTab();
+      saveState(); renderCalendarTab();
     }
 
     let calModalAllDay = false;
@@ -2132,24 +2127,22 @@
             <input id="cal-ev-title" type="text" value="${ev ? escapeHtml(ev.title) : ''}" placeholder="제목" class="w-full bg-transparent text-xl font-bold t-text focus:outline-none" />
           </div>
 
-          <div class="flex items-center justify-between gap-2 t-input border rounded-2xl p-3">
-            <div class="flex items-center gap-2.5 flex-1 min-w-0">
-              <svg class="w-5 h-5 t-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              <div id="cal-ev-times" class="flex items-center gap-2 flex-1 ${calModalAllDay ? 'opacity-35 pointer-events-none' : ''}">
-                <div class="flex flex-col">
-                  <span class="text-[10px] t-muted">${dateShort}</span>
-                  <input id="cal-ev-start" type="time" value="${startVal}" class="bg-transparent text-sm font-bold t-text focus:outline-none w-[92px]" />
-                </div>
-                <span class="t-muted font-bold text-sm">›</span>
-                <div class="flex flex-col">
-                  <span class="text-[10px] t-muted">${dateShort}</span>
-                  <input id="cal-ev-end" type="time" value="${endVal}" class="bg-transparent text-sm font-bold t-text focus:outline-none w-[92px]" />
-                </div>
+          <!-- Spacious 2-Row Time Card (No Clipping on Mobile) -->
+          <div class="t-input border rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 t-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-xs font-semibold t-text-sub">${dateShort}</span>
               </div>
+              <button id="cal-ev-allday-btn" type="button" onclick="toggleCalModalAllDay()" class="px-3 py-1 rounded-full text-xs font-semibold border transition shrink-0 ${calModalAllDay ? 't-accent-bg border-transparent' : 't-border t-muted'}">
+                하루종일
+              </button>
             </div>
-            <button id="cal-ev-allday-btn" type="button" onclick="toggleCalModalAllDay()" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 ${calModalAllDay ? 't-accent-bg border-transparent' : 't-border t-muted'}">
-              하루종일
-            </button>
+            <div id="cal-ev-times" class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-2 border-t t-border-soft ${calModalAllDay ? 'opacity-35 pointer-events-none' : ''}">
+              <input id="cal-ev-start" type="time" value="${startVal}" class="w-full t-card border rounded-xl px-2.5 py-2 text-sm font-bold t-text focus:outline-none" />
+              <span class="t-muted font-bold text-sm text-center">›</span>
+              <input id="cal-ev-end" type="time" value="${endVal}" class="w-full t-card border rounded-xl px-2.5 py-2 text-sm font-bold t-text focus:outline-none" />
+            </div>
           </div>
 
           <label class="flex items-center justify-between t-input border rounded-xl px-3 py-2.5 cursor-pointer">
@@ -2183,7 +2176,7 @@
       calModalAllDay = !calModalAllDay;
       const btn = document.getElementById('cal-ev-allday-btn');
       const times = document.getElementById('cal-ev-times');
-      btn.className = `px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 ${calModalAllDay ? 't-accent-bg border-transparent' : 't-border t-muted'}`;
+      btn.className = `px-3 py-1 rounded-full text-xs font-semibold border transition shrink-0 ${calModalAllDay ? 't-accent-bg border-transparent' : 't-border t-muted'}`;
       times.classList.toggle('opacity-35', calModalAllDay);
       times.classList.toggle('pointer-events-none', calModalAllDay);
     }
@@ -2204,18 +2197,12 @@
       } else {
         ownState.calendar.events.push({ id: 'ev_' + Date.now(), date: calSelectedDate, title, allDay, start, end, repeatMonthly, memo, color });
       }
-      saveState();
-      closeModal();
-      renderCalendarTab();
-      showToast('일정이 저장되었습니다.');
+      saveState(); closeModal(); renderCalendarTab(); showToast('일정이 저장되었습니다.');
     }
 
     function deleteCalEvent(evId) {
       ownState.calendar.events = ownState.calendar.events.filter(x => x.id !== evId);
-      saveState();
-      closeModal();
-      renderCalendarTab();
-      showToast('일정이 삭제되었습니다.');
+      saveState(); closeModal(); renderCalendarTab(); showToast('일정이 삭제되었습니다.');
     }
 
     function openCategoryManagerModal() {
@@ -2430,7 +2417,7 @@
     function openHabitModal(habitId = null) {
       if (isFriendMode()) return;
       const h = habitId ? ownState.habits.items.find(x => x.id === habitId) : null;
-      const emoji = h ? h.emoji : HABIT_EMOJIS[0];
+      const emoji = h ? h.emoji : HABIT_EMOJIS[0]; // Default is '✨'
       const color = h ? h.color : COLOR_PALETTE[3];
       const group = h ? h.group : '아침';
       const days = h ? h.days : [0,1,2,3,4,5,6];
@@ -2439,7 +2426,7 @@
         <div class="space-y-3">
           <div><label class="block text-xs t-muted mb-1">루틴 이름</label><input id="hb-name" type="text" value="${h ? escapeHtml(h.name) : ''}" placeholder="예: 영양제 챙겨 먹기, 1만보 걷기" class="w-full t-input border rounded-xl px-3 py-2 text-sm focus:outline-none" /></div>
           <div>
-            <label class="block text-xs t-muted mb-1.5">아이콘 (${HABIT_EMOJIS.length}종)</label>
+            <label class="block text-xs t-muted mb-1.5">아이콘 (기본 ✨ 포함 ${HABIT_EMOJIS.length}종)</label>
             <div class="grid grid-cols-8 gap-1.5 max-h-[140px] overflow-y-auto p-1 t-input border rounded-xl">
               ${HABIT_EMOJIS.map(e => `
                 <label class="cursor-pointer">
@@ -2509,7 +2496,7 @@
     }
 
     /* =========================================================================
-       AUTO DATE ROLLOVER & INIT
+       AUTO DATE ROLLOVER & INIT (With Splash Fade-Out)
     ========================================================================= */
     let lastKnownToday = getTodayStr();
     function checkDateRollover() {
@@ -2545,6 +2532,15 @@
         ownState.timetables.activeGroup = todayIdx >= 5 ? 'weekend' : 'weekday';
       }
       switchTab(ownState.activeTab || 'calendar');
+
+      // Splash screen fade-out
+      const splash = document.getElementById('splash-screen');
+      if (splash) {
+        setTimeout(() => {
+          splash.classList.add('opacity-0', 'pointer-events-none');
+          setTimeout(() => splash.remove(), 520);
+        }, 750);
+      }
     });
   </script>
 </body>
