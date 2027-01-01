@@ -4,8 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>MY DAY — 루틴 · 시간표 · 일정 · 목표</title>
+
   <!-- Pretendard Font CDN -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Google Fonts: Korean & English Specialized Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;600&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Merriweather:wght@400;700&family=Montserrat:wght@500;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -38,7 +44,6 @@
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       overscroll-behavior-y: none;
     }
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -50,7 +55,6 @@
       background: #2C2C34;
       border-radius: 9999px;
     }
-    /* Rich text editor placeholder & styles */
     #memo-editor:empty:before {
       content: attr(data-placeholder);
       color: #555562;
@@ -69,16 +73,6 @@
     #memo-editor:focus {
       outline: none;
     }
-    /* Clover shape for Todomate-style indicator */
-    .clover-badge {
-      width: 22px;
-      height: 22px;
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    /* Hide number input arrows */
     input[type="time"]::-webkit-calendar-picker-indicator {
       filter: invert(1);
       opacity: 0.7;
@@ -94,25 +88,66 @@
   <div id="app-shell" class="w-full max-w-[520px] min-h-screen bg-[#0A0A0C] md:border-x md:border-[#26262C] md:shadow-2xl flex flex-col relative">
 
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-[#0A0A0C]/90 backdrop-blur-md border-b border-[#26262C] px-4 py-3 flex items-center justify-between">
+    <header class="sticky top-0 z-30 bg-[#0A0A0C]/90 backdrop-blur-md border-b border-[#26262C] px-4 py-2.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-amber-400 flex items-center justify-center shadow-sm">
           <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
           </svg>
         </div>
-        <h1 id="header-title" class="text-[17px] font-bold tracking-tight text-white">일정 · 할일</h1>
+        <h1 id="header-title" class="text-[16px] font-bold tracking-tight text-white">일정 · 할일</h1>
       </div>
-      <button onclick="openSettingsModal()" title="설정 및 백업" class="p-2 rounded-xl bg-[#16161A] hover:bg-[#1E1E24] border border-[#26262C] text-[#A1A1AA] hover:text-white transition">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-      </button>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openShareModal()" title="공유 및 친구 보기" class="px-2.5 py-1.5 rounded-xl bg-[#16161A] hover:bg-[#1E1E24] border border-[#26262C] text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          공유
+        </button>
+        <button onclick="openSettingsModal()" title="설정 및 백업" class="p-2 rounded-xl bg-[#16161A] hover:bg-[#1E1E24] border border-[#26262C] text-[#A1A1AA] hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
     </header>
+
+    <!-- Persistent Owner Profile Bar -->
+    <div id="profile-bar" class="px-4 py-3 bg-[#0E0E12] border-b border-[#26262C] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <button onclick="openProfileModal()" class="relative group shrink-0" title="프로필 사진 변경">
+          <div id="profile-avatar" class="w-11 h-11 rounded-full bg-[#1C1C24] border border-[#2E2E38] overflow-hidden flex items-center justify-center text-lg font-bold text-indigo-300">
+            👤
+          </div>
+          <div id="profile-edit-badge" class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-indigo-600 border border-[#0E0E12] flex items-center justify-center text-[9px] text-white">✎</div>
+        </button>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span id="profile-name" class="text-sm font-bold text-white truncate">사용자</span>
+            <span id="profile-mode-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">친구 보기</span>
+          </div>
+          <p id="profile-bio" class="text-xs text-[#8E8E98] truncate mt-0.5">짧은 자기소개를 입력해 보세요.</p>
+        </div>
+      </div>
+      <div id="profile-actions" class="shrink-0">
+        <button onclick="openProfileModal()" class="text-[11px] px-2.5 py-1.5 rounded-xl bg-[#16161A] hover:bg-[#26262C] border border-[#26262C] text-zinc-300 transition">프로필 편집</button>
+      </div>
+    </div>
+
+    <!-- Friend View Banner (Visible only when viewing a friend's shared data) -->
+    <div id="friend-banner" class="hidden px-4 py-2 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between text-xs">
+      <span id="friend-banner-text" class="text-amber-300 font-medium">친구의 공유 기록을 보고 있습니다 (읽기 전용)</span>
+      <button onclick="exitFriendView()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-semibold transition">내 계정으로 복귀</button>
+    </div>
 
     <!-- Main Scrollable Content Area -->
     <main class="flex-1 overflow-y-auto pb-24">
+
+      <!-- Private Tab Notice (shown in Friend View if tab is not shared) -->
+      <div id="private-tab-notice" class="hidden px-6 py-20 text-center space-y-2">
+        <div class="text-3xl">🔒</div>
+        <div class="text-sm font-bold text-white">비공개 탭입니다</div>
+        <p class="text-xs text-[#8E8E98]">상대방이 이 탭의 정보 공유를 허용하지 않았습니다.</p>
+      </div>
 
       <!-- ==================== TAB 1: 월간 목표 메모장 ==================== -->
       <section id="tab-memo" class="tab-panel hidden px-4 py-4 space-y-3">
@@ -137,13 +172,24 @@
         </div>
 
         <!-- Rich Text Toolbar -->
-        <div class="bg-[#16161A] border border-[#26262C] rounded-2xl p-2 space-y-2">
-          <!-- Row 1: Style buttons -->
+        <div id="memo-toolbar" class="bg-[#16161A] border border-[#26262C] rounded-2xl p-2 space-y-2">
+          <!-- Row 1: Style & Alignment buttons -->
           <div class="flex flex-wrap items-center gap-1">
             <button onmousedown="event.preventDefault()" onclick="execMemoCmd('bold')" class="px-2.5 py-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-sm font-bold text-white border border-[#26262C]" title="굵게">B</button>
             <button onmousedown="event.preventDefault()" onclick="execMemoCmd('italic')" class="px-2.5 py-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-sm italic font-serif text-white border border-[#26262C]" title="기울임">I</button>
             <button onmousedown="event.preventDefault()" onclick="execMemoCmd('underline')" class="px-2.5 py-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-sm underline text-white border border-[#26262C]" title="밑줄">U</button>
             <button onmousedown="event.preventDefault()" onclick="execMemoCmd('strikeThrough')" class="px-2.5 py-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-sm line-through text-white border border-[#26262C]" title="취소선">S</button>
+            <div class="w-px h-5 bg-[#26262C] mx-0.5"></div>
+            <!-- Alignment buttons -->
+            <button onmousedown="event.preventDefault()" onclick="execMemoCmd('justifyLeft')" class="p-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-zinc-200 border border-[#26262C]" title="왼쪽 정렬">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14"/></svg>
+            </button>
+            <button onmousedown="event.preventDefault()" onclick="execMemoCmd('justifyCenter')" class="p-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-zinc-200 border border-[#26262C]" title="가운데 정렬">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M7 12h10M5 18h14"/></svg>
+            </button>
+            <button onmousedown="event.preventDefault()" onclick="execMemoCmd('justifyRight')" class="p-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-zinc-200 border border-[#26262C]" title="오른쪽 정렬">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M10 12h10M6 18h14"/></svg>
+            </button>
             <div class="w-px h-5 bg-[#26262C] mx-0.5"></div>
             <button onmousedown="event.preventDefault()" onclick="execMemoCmd('insertUnorderedList')" class="p-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-zinc-200 border border-[#26262C]" title="글머리 기호">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -151,16 +197,30 @@
             <button onmousedown="event.preventDefault()" onclick="execMemoCmd('insertOrderedList')" class="p-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-zinc-200 border border-[#26262C]" title="번호 매기기">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 6h13M7 12h13M7 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
             </button>
-            <button onmousedown="event.preventDefault()" onclick="execMemoCmd('removeFormat')" class="px-2 py-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-xs text-zinc-300 border border-[#26262C]" title="서식 지우기">서식제거</button>
+            <button onmousedown="event.preventDefault()" onclick="execMemoCmd('removeFormat')" class="px-2 py-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-xs text-zinc-300 border border-[#26262C]" title="서식 지우기">초기화</button>
           </div>
 
-          <!-- Row 2: Font family, Size, Colors -->
+          <!-- Row 2: Expanded Font family (KR & EN), Size, Colors -->
           <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#26262C]/70">
-            <select onchange="execMemoCmd('fontName', this.value)" class="bg-[#0A0A0C] border border-[#26262C] text-xs text-zinc-200 rounded-lg px-2 py-1.5 focus:outline-none">
-              <option value="Pretendard, sans-serif">기본 고딕</option>
-              <option value="Georgia, 'Batang', serif">명조체</option>
-              <option value="'Courier New', monospace">고정폭</option>
-              <option value="'Comic Sans MS', 'Apple SD Gothic Neo', sans-serif">둥근체</option>
+            <select onchange="execMemoCmd('fontName', this.value)" class="bg-[#0A0A0C] border border-[#26262C] text-xs text-zinc-200 rounded-lg px-2 py-1.5 focus:outline-none max-w-[165px]">
+              <optgroup label="── 한국어 폰트 ──">
+                <option value="Pretendard, sans-serif">프리텐다드 (기본)</option>
+                <option value="'Noto Sans KR', sans-serif">본고딕 (Noto Sans)</option>
+                <option value="'IBM Plex Sans KR', sans-serif">IBM 플렉스 산스</option>
+                <option value="'Gowun Dodum', sans-serif">고운돋움 (부드러운)</option>
+                <option value="'Noto Serif KR', serif">본명조 (Noto Serif)</option>
+                <option value="'Gowun Batang', serif">고운바탕 (감성 명조)</option>
+                <option value="'Gaegu', cursive">개구쟁이체 (손글씨)</option>
+                <option value="'Nanum Pen Script', cursive">나눔손글씨 펜</option>
+              </optgroup>
+              <optgroup label="── English Fonts ──">
+                <option value="'Inter', sans-serif">Inter (Modern Sans)</option>
+                <option value="'Montserrat', sans-serif">Montserrat (Clean)</option>
+                <option value="'Playfair Display', serif">Playfair Display (Editorial)</option>
+                <option value="'Merriweather', serif">Merriweather (Classic)</option>
+                <option value="'JetBrains Mono', monospace">JetBrains Mono (Code)</option>
+                <option value="'Dancing Script', cursive">Dancing Script (Cursive)</option>
+              </optgroup>
             </select>
             <select onchange="execMemoCmd('fontSize', this.value)" class="bg-[#0A0A0C] border border-[#26262C] text-xs text-zinc-200 rounded-lg px-2 py-1.5 focus:outline-none">
               <option value="2">작게</option>
@@ -206,14 +266,14 @@
         <div class="flex flex-wrap items-center justify-between gap-2 bg-[#16161A] border border-[#26262C] rounded-2xl p-2.5">
           <div class="flex items-center gap-1.5 flex-1 min-w-[160px]">
             <select id="tt-preset-select" onchange="switchTimetablePreset(this.value)" class="flex-1 bg-[#0A0A0C] border border-[#26262C] text-sm font-semibold text-white rounded-xl px-2.5 py-1.5 focus:outline-none"></select>
-            <button onclick="openPresetModal()" class="p-1.5 rounded-xl bg-[#0A0A0C] hover:bg-[#26262C] border border-[#26262C] text-zinc-300 text-xs" title="시간표 관리">관리</button>
+            <button id="tt-manage-btn" onclick="openPresetModal()" class="p-1.5 rounded-xl bg-[#0A0A0C] hover:bg-[#26262C] border border-[#26262C] text-zinc-300 text-xs" title="시간표 관리">관리</button>
           </div>
           <div class="flex items-center gap-1.5">
             <div class="flex bg-[#0A0A0C] border border-[#26262C] rounded-xl p-0.5 text-xs">
               <button id="tt-view-week" onclick="setTimetableView('week')" class="px-2.5 py-1 rounded-lg font-medium transition">주간</button>
               <button id="tt-view-day" onclick="setTimetableView('day')" class="px-2.5 py-1 rounded-lg font-medium transition">하루</button>
             </div>
-            <button onclick="openTimetableEventModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">+ 일정 추가</button>
+            <button id="tt-add-btn" onclick="openTimetableEventModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">+ 일정 추가</button>
           </div>
         </div>
 
@@ -237,11 +297,23 @@
 
       <!-- ==================== TAB 3: 캘린더 & 카테고리별 할 일 ==================== -->
       <section id="tab-calendar" class="tab-panel px-3 py-4 space-y-4">
-        <!-- Calendar Header -->
-        <div class="flex items-center justify-between px-1">
-          <div class="flex items-center gap-2">
-            <h2 id="cal-month-label" class="text-xl font-bold text-white tracking-tight">2027년 1월</h2>
+        <!-- Calendar Header with Year/Month Dropdown Trigger -->
+        <div class="flex items-center justify-between px-1 relative">
+          <div class="relative">
+            <button onclick="toggleCalDatePicker()" class="flex items-center gap-1.5 px-2 py-1 -ml-2 rounded-xl hover:bg-[#16161A] transition">
+              <h2 id="cal-month-label" class="text-xl font-bold text-white tracking-tight">2027년 1월</h2>
+              <svg class="w-4 h-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <!-- Year & Month Dropdown Popover -->
+            <div id="cal-date-picker" class="hidden absolute left-0 top-11 z-30 bg-[#16161A] border border-[#2E2E38] rounded-2xl p-3 shadow-2xl w-[220px] space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <select id="cal-jump-year" class="bg-[#0A0A0C] border border-[#26262C] text-white text-xs font-semibold rounded-xl px-2 py-1.5 focus:outline-none"></select>
+                <select id="cal-jump-month" class="bg-[#0A0A0C] border border-[#26262C] text-white text-xs font-semibold rounded-xl px-2 py-1.5 focus:outline-none"></select>
+              </div>
+              <button onclick="applyCalDateJump()" class="w-full py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">이동하기</button>
+            </div>
           </div>
+
           <div class="flex items-center gap-1.5">
             <button onclick="goCalToday()" class="px-2.5 py-1.5 rounded-full bg-[#16161A] hover:bg-[#26262C] border border-[#26262C] text-xs font-medium text-zinc-200 transition">오늘</button>
             <button onclick="shiftCalMonth(-1)" class="w-8 h-8 rounded-full bg-[#16161A] hover:bg-[#26262C] border border-[#26262C] flex items-center justify-center text-zinc-200 transition">
@@ -253,28 +325,31 @@
           </div>
         </div>
 
-        <!-- Weekday Labels (Mon-Sun) -->
-        <div class="grid grid-cols-7 text-center text-xs font-medium pb-1">
-          <div class="text-zinc-400">월</div>
-          <div class="text-zinc-400">화</div>
-          <div class="text-zinc-400">수</div>
-          <div class="text-zinc-400">목</div>
-          <div class="text-zinc-400">금</div>
-          <div class="text-[#60A5FA]">토</div>
-          <div class="text-[#F87171]">일</div>
+        <!-- Modern Calendar Card -->
+        <div class="bg-[#121216] border border-[#26262C] rounded-2xl p-2 space-y-1.5">
+          <!-- Weekday Labels (Mon-Sun) -->
+          <div class="grid grid-cols-7 text-center text-[11px] font-semibold pb-1 border-b border-[#26262C]/70">
+            <div class="text-zinc-400">월</div>
+            <div class="text-zinc-400">화</div>
+            <div class="text-zinc-400">수</div>
+            <div class="text-zinc-400">목</div>
+            <div class="text-zinc-400">금</div>
+            <div class="text-[#60A5FA]">토</div>
+            <div class="text-[#F87171]">일</div>
+          </div>
+
+          <!-- Calendar Days Grid -->
+          <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
         </div>
 
-        <!-- Calendar Days Grid -->
-        <div id="cal-grid" class="grid grid-cols-7 gap-y-1.5 gap-x-0.5"></div>
-
         <!-- Selected Date Detail Panel -->
-        <div class="pt-2 border-t border-[#26262C] space-y-5">
+        <div class="pt-1 space-y-5">
           <!-- Selected Date Title -->
           <div class="flex items-center justify-between px-1">
             <div>
               <h3 id="cal-selected-date-title" class="text-lg font-bold text-white">2027년 1월 1일 (금)</h3>
             </div>
-            <button onclick="openCalEventModal()" class="px-3 py-1.5 rounded-xl bg-[#16161A] hover:bg-[#26262C] border border-[#26262C] text-xs font-semibold text-indigo-400 transition">+ 일정 추가</button>
+            <button id="cal-add-event-btn" onclick="openCalEventModal()" class="px-3 py-1.5 rounded-xl bg-[#16161A] hover:bg-[#26262C] border border-[#26262C] text-xs font-semibold text-indigo-400 transition">+ 일정 추가</button>
           </div>
 
           <!-- Section 1: Events on Selected Date -->
@@ -283,11 +358,11 @@
             <div id="cal-events-list" class="space-y-2"></div>
           </div>
 
-          <!-- Section 2: Category Todos (Todomate Style) -->
+          <!-- Section 2: Category Todos -->
           <div class="space-y-3">
             <div class="flex items-center justify-between px-1">
               <span class="text-xs font-semibold text-[#8E8E98]">카테고리별 할 일</span>
-              <button onclick="openCategoryManagerModal()" class="text-xs font-medium text-zinc-400 hover:text-white bg-[#16161A] border border-[#26262C] px-2.5 py-1 rounded-lg transition">카테고리 관리</button>
+              <button id="cal-cat-manage-btn" onclick="openCategoryManagerModal()" class="text-xs font-medium text-zinc-400 hover:text-white bg-[#16161A] border border-[#26262C] px-2.5 py-1 rounded-lg transition">카테고리 관리</button>
             </div>
             <div id="cal-categories-todos" class="space-y-3"></div>
           </div>
@@ -316,7 +391,7 @@
             <span id="habit-progress-text" class="text-sm font-semibold text-white">오늘 달성률 0% (0/0)</span>
             <div class="flex items-center gap-2">
               <button id="habit-monthly-toggle" onclick="toggleHabitMonthlyView()" class="text-xs px-2.5 py-1 rounded-lg bg-[#0A0A0C] border border-[#26262C] text-zinc-300 hover:text-white transition">월간 기록 보기</button>
-              <button onclick="openHabitModal()" class="text-xs px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">+ 루틴 추가</button>
+              <button id="habit-add-btn" onclick="openHabitModal()" class="text-xs px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">+ 루틴 추가</button>
             </div>
           </div>
           <div class="w-full h-2.5 bg-[#0A0A0C] rounded-full overflow-hidden border border-[#26262C]">
@@ -385,7 +460,7 @@
 
   <script>
     /* =========================================================================
-       STATE & PERSISTENCE (localStorage)
+       STATE & PERSISTENCE (localStorage) + FRIEND VIEW SUPPORT
     ========================================================================= */
     const STORAGE_KEY = 'MY_DAY_APP_V1';
     const DAYS_KO = ['월', '화', '수', '목', '금', '토', '일'];
@@ -411,13 +486,12 @@
 
     function getKoreanWeekday(dateStr) {
       const d = parseDateStr(dateStr);
-      // JS getDay(): 0=Sun, 1=Mon...6=Sat -> map to Mon=0..Sun=6
       const idx = (d.getDay() + 6) % 7;
       return DAYS_KO[idx];
     }
 
     function getMondayIndex(dateObj) {
-      return (dateObj.getDay() + 6) % 7; // 0=Mon .. 6=Sun
+      return (dateObj.getDay() + 6) % 7;
     }
 
     function createDefaultState() {
@@ -427,13 +501,22 @@
 
       return {
         activeTab: 'calendar',
+        profile: {
+          name: '나의 프로필',
+          bio: '오늘도 차근차근 성장하는 하루',
+          avatar: '' // base64 image dataURL
+        },
+        shareSettings: {
+          shareAll: false,
+          tabs: { memo: false, timetable: true, calendar: true, habits: true }
+        },
         memos: {
           [ymKey]: `<div><b>이번 달 핵심 목표</b></div><ul><li>매일 아침 루틴 꾸준히 지키기</li><li>주 3회 이상 운동하기</li><li>월간 독서 2권 완료</li></ul>`
         },
         timetables: {
           activePresetId: 'preset_default',
-          viewMode: 'week', // 'week' | 'day'
-          selectedDay: 0, // 0=Mon..6=Sun
+          viewMode: 'week',
+          selectedDay: 0,
           startHour: 6,
           endHour: 24,
           presets: [
@@ -441,9 +524,9 @@
               id: 'preset_default',
               name: '평일 기본',
               events: [
-                { id: 'tt_1', title: '기상 및 아침 루틴', memo: '물 마시기, 스트레칭', days: [0,1,2,3,4], start: '07:00', end: '08:00', color: '#38BDF8' },
-                { id: 'tt_2', title: '집중 공부 / 업무', memo: '핵심 과제 처리', days: [0,1,2,3,4], start: '09:30', end: '12:00', color: '#818CF8' },
-                { id: 'tt_3', title: '운동', memo: '헬스장 또는 러닝', days: [0,2,4], start: '18:30', end: '19:45', color: '#34D399' }
+                { id: 'tt_1', title: '기상 및 아침 루틴', location: '집', memo: '물 마시기, 스트레칭', days: [0,1,2,3,4], start: '07:00', end: '08:00', color: '#38BDF8' },
+                { id: 'tt_2', title: '집중 공부 / 업무', location: '도서관 3층', memo: '핵심 과제 처리', days: [0,1,2,3,4], start: '09:30', end: '12:00', color: '#818CF8' },
+                { id: 'tt_3', title: '운동', location: '헬스장', memo: '유산소 30분 + 웨이트', days: [0,2,4], start: '18:30', end: '19:45', color: '#34D399' }
               ]
             }
           ]
@@ -471,7 +554,6 @@
             { id: 'hb_2', name: '30분 운동하기', emoji: '🏃', color: '#34D399', group: '저녁', days: [0,1,2,3,4,5,6] },
             { id: 'hb_3', name: '책 20페이지 읽기', emoji: '📖', color: '#A78BFA', group: '언제든', days: [0,1,2,3,4,5,6] }
           ],
-          // logs: { 'YYYY-MM-DD': ['hb_1', 'hb_2'] }
           logs: {
             [today]: ['hb_1']
           }
@@ -479,25 +561,243 @@
       };
     }
 
-    let state = loadState();
+    let ownState = loadState();
+    let friendViewData = null; // When non-null, app renders friend's shared snapshot in read-only mode
+
+    function isFriendMode() {
+      return friendViewData !== null;
+    }
+
+    // Active data source (either ownState or friendViewData)
+    function getViewState() {
+      return friendViewData ? friendViewData.data : ownState;
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
-        return { ...createDefaultState(), ...parsed };
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          profile: { ...def.profile, ...(parsed.profile || {}) },
+          shareSettings: {
+            ...def.shareSettings,
+            ...(parsed.shareSettings || {}),
+            tabs: { ...def.shareSettings.tabs, ...((parsed.shareSettings && parsed.shareSettings.tabs) || {}) }
+          }
+        };
       } catch (e) {
         return createDefaultState();
       }
     }
 
     function saveState() {
+      if (isFriendMode()) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ownState));
       } catch (e) {
-        showToast('저장 공간이 부족합니다.');
+        showToast('저장 공간이 부족합니다. 프로필 사진 크기를 줄여보세요.');
       }
+    }
+
+    /* =========================================================================
+       PROFILE & SHARING SYSTEM
+    ========================================================================= */
+    function renderProfileBar() {
+      const p = isFriendMode() ? friendViewData.profile : ownState.profile;
+      const avatarEl = document.getElementById('profile-avatar');
+      if (p.avatar) {
+        avatarEl.innerHTML = `<img src="${p.avatar}" alt="프로필" class="w-full h-full object-cover" />`;
+      } else {
+        avatarEl.innerHTML = `<span>${escapeHtml((p.name || '나').charAt(0))}</span>`;
+      }
+      document.getElementById('profile-name').textContent = p.name || '사용자';
+      document.getElementById('profile-bio').textContent = p.bio || '짧은 자기소개를 입력해 보세요.';
+
+      document.getElementById('profile-mode-badge').classList.toggle('hidden', !isFriendMode());
+      document.getElementById('profile-edit-badge').classList.toggle('hidden', isFriendMode());
+      document.getElementById('profile-actions').classList.toggle('hidden', isFriendMode());
+      document.getElementById('friend-banner').classList.toggle('hidden', !isFriendMode());
+      if (isFriendMode()) {
+        document.getElementById('friend-banner-text').textContent = `${p.name}님의 공유 기록을 보고 있습니다 (읽기 전용)`;
+      }
+    }
+
+    let tempAvatarDataUrl = null;
+    function openProfileModal() {
+      if (isFriendMode()) return;
+      tempAvatarDataUrl = ownState.profile.avatar || '';
+      openModal('내 프로필 설정', `
+        <div class="space-y-3.5">
+          <div class="flex flex-col items-center gap-2.5">
+            <div id="modal-avatar-preview" class="w-20 h-20 rounded-full bg-[#0A0A0C] border-2 border-[#2E2E38] overflow-hidden flex items-center justify-center text-2xl font-bold text-indigo-300">
+              ${tempAvatarDataUrl ? `<img src="${tempAvatarDataUrl}" class="w-full h-full object-cover" />` : escapeHtml((ownState.profile.name || '나').charAt(0))}
+            </div>
+            <div class="flex gap-2">
+              <label class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer transition">
+                사진 불러오기
+                <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
+              </label>
+              <button onclick="clearTempAvatar()" class="px-3 py-1.5 rounded-xl bg-[#0A0A0C] border border-[#26262C] text-zinc-400 hover:text-white text-xs">기본으로</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-[#8E8E98] mb-1">이름 (닉네임)</label>
+            <input id="prof-name-input" type="text" maxlength="20" value="${escapeHtml(ownState.profile.name)}" placeholder="이름을 입력하세요" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#8E8E98] mb-1">짧은 자기소개</label>
+            <input id="prof-bio-input" type="text" maxlength="50" value="${escapeHtml(ownState.profile.bio)}" placeholder="한 줄 소개를 입력하세요" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <button onclick="saveProfile()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">프로필 저장</button>
+        </div>
+      `);
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          // Resize to max 180x180 to keep localStorage lightweight
+          const canvas = document.createElement('canvas');
+          const size = 180;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          tempAvatarDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('modal-avatar-preview').innerHTML = `<img src="${tempAvatarDataUrl}" class="w-full h-full object-cover" />`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearTempAvatar() {
+      tempAvatarDataUrl = '';
+      const nameVal = document.getElementById('prof-name-input').value.trim() || '나';
+      document.getElementById('modal-avatar-preview').innerHTML = `<span>${escapeHtml(nameVal.charAt(0))}</span>`;
+    }
+
+    function saveProfile() {
+      const name = document.getElementById('prof-name-input').value.trim() || '사용자';
+      const bio = document.getElementById('prof-bio-input').value.trim();
+      ownState.profile = { name, bio, avatar: tempAvatarDataUrl };
+      saveState();
+      closeModal();
+      renderProfileBar();
+      showToast('프로필이 저장되었습니다.');
+    }
+
+    function openShareModal() {
+      const ss = ownState.shareSettings;
+      openModal('공유 설정 및 친구 기록 보기', `
+        <div class="space-y-4">
+          <!-- Section 1: My Share Settings -->
+          <div class="bg-[#0A0A0C] border border-[#26262C] rounded-2xl p-3.5 space-y-3">
+            <div class="text-xs font-bold text-white">1. 내 정보 공개 범위 설정</div>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-xs text-zinc-200 font-semibold">모든 정보 상호 공유 허용 (전체 공개)</span>
+              <input id="share-all-chk" type="checkbox" ${ss.shareAll ? 'checked' : ''} onchange="toggleShareAllUI(this.checked)" class="w-4 h-4 accent-indigo-500" />
+            </label>
+            <div id="share-partial-box" class="grid grid-cols-2 gap-2 pt-1 ${ss.shareAll ? 'opacity-40 pointer-events-none' : ''}">
+              <label class="flex items-center gap-2 text-xs text-zinc-300 bg-[#16161A] px-2.5 py-2 rounded-xl border border-[#26262C] cursor-pointer">
+                <input type="checkbox" id="share-tab-memo" ${ss.tabs.memo ? 'checked' : ''} class="accent-indigo-500" /> 목표 메모
+              </label>
+              <label class="flex items-center gap-2 text-xs text-zinc-300 bg-[#16161A] px-2.5 py-2 rounded-xl border border-[#26262C] cursor-pointer">
+                <input type="checkbox" id="share-tab-timetable" ${ss.tabs.timetable ? 'checked' : ''} class="accent-indigo-500" /> 시간표
+              </label>
+              <label class="flex items-center gap-2 text-xs text-zinc-300 bg-[#16161A] px-2.5 py-2 rounded-xl border border-[#26262C] cursor-pointer">
+                <input type="checkbox" id="share-tab-calendar" ${ss.tabs.calendar ? 'checked' : ''} class="accent-indigo-500" /> 일정 · 할일
+              </label>
+              <label class="flex items-center gap-2 text-xs text-zinc-300 bg-[#16161A] px-2.5 py-2 rounded-xl border border-[#26262C] cursor-pointer">
+                <input type="checkbox" id="share-tab-habits" ${ss.tabs.habits ? 'checked' : ''} class="accent-indigo-500" /> 습관 · 루틴
+              </label>
+            </div>
+            <button onclick="copyMyShareCode()" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+              선택한 범위로 내 공유 코드 복사하기
+            </button>
+          </div>
+
+          <!-- Section 2: Load Friend's Share Code -->
+          <div class="bg-[#0A0A0C] border border-[#26262C] rounded-2xl p-3.5 space-y-2.5">
+            <div class="text-xs font-bold text-white">2. 친구 공유 코드 불러오기</div>
+            <textarea id="friend-code-input" rows="3" placeholder="친구에게 받은 공유 코드를 여기에 붙여넣으세요..." class="w-full bg-[#16161A] border border-[#26262C] rounded-xl p-2.5 text-xs text-zinc-200 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+            <button onclick="loadFriendShareCode()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              친구 기록 보기
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function toggleShareAllUI(checked) {
+      const box = document.getElementById('share-partial-box');
+      box.classList.toggle('opacity-40', checked);
+      box.classList.toggle('pointer-events-none', checked);
+    }
+
+    function copyMyShareCode() {
+      const shareAll = document.getElementById('share-all-chk').checked;
+      const tabs = {
+        memo: shareAll || document.getElementById('share-tab-memo').checked,
+        timetable: shareAll || document.getElementById('share-tab-timetable').checked,
+        calendar: shareAll || document.getElementById('share-tab-calendar').checked,
+        habits: shareAll || document.getElementById('share-tab-habits').checked
+      };
+      ownState.shareSettings = { shareAll, tabs };
+      saveState();
+
+      const payload = {
+        v: 1,
+        profile: ownState.profile,
+        allowedTabs: tabs,
+        data: {
+          memos: tabs.memo ? ownState.memos : {},
+          timetables: tabs.timetable ? ownState.timetables : createDefaultState().timetables,
+          calendar: tabs.calendar ? ownState.calendar : createDefaultState().calendar,
+          habits: tabs.habits ? ownState.habits : createDefaultState().habits
+        }
+      };
+
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      navigator.clipboard.writeText(encoded).then(() => {
+        showToast('공유 코드가 클립보드에 복사되었습니다!');
+      }).catch(() => {
+        prompt('아래 공유 코드를 복사해 친구에게 전달하세요:', encoded);
+      });
+    }
+
+    function loadFriendShareCode() {
+      const raw = document.getElementById('friend-code-input').value.trim();
+      if (!raw) { showToast('공유 코드를 입력해 주세요.'); return; }
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!decoded.profile || !decoded.allowedTabs || !decoded.data) throw new Error('Invalid');
+        friendViewData = decoded;
+        closeModal();
+        renderProfileBar();
+        switchTab(ownState.activeTab);
+        showToast(`${decoded.profile.name}님의 기록을 불러왔습니다.`);
+      } catch (e) {
+        showToast('올바르지 않은 공유 코드입니다.');
+      }
+    }
+
+    function exitFriendView() {
+      friendViewData = null;
+      renderProfileBar();
+      switchTab(ownState.activeTab);
+      showToast('내 계정으로 돌아왔습니다.');
     }
 
     /* =========================================================================
@@ -534,12 +834,13 @@
     };
 
     function switchTab(tabName) {
-      state.activeTab = tabName;
-      saveState();
+      if (!isFriendMode()) {
+        ownState.activeTab = tabName;
+        saveState();
+      }
 
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-
+      document.getElementById('private-tab-notice').classList.add('hidden');
       document.getElementById('header-title').textContent = TAB_TITLES[tabName];
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -547,6 +848,13 @@
         btn.classList.toggle('text-white', isActive);
         btn.classList.toggle('text-[#8E8E98]', !isActive);
       });
+
+      if (isFriendMode() && !friendViewData.allowedTabs[tabName]) {
+        document.getElementById('private-tab-notice').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
 
       if (tabName === 'memo') renderMemoTab();
       if (tabName === 'timetable') renderTimetableTab();
@@ -595,15 +903,17 @@
 
     function confirmResetData() {
       localStorage.removeItem(STORAGE_KEY);
-      state = createDefaultState();
+      ownState = createDefaultState();
+      friendViewData = null;
       saveState();
       closeModal();
-      switchTab(state.activeTab);
+      renderProfileBar();
+      switchTab(ownState.activeTab);
       showToast('모든 데이터가 초기화되었습니다.');
     }
 
     function exportDataJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(ownState, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -621,10 +931,12 @@
         try {
           const imported = JSON.parse(ev.target.result);
           if (!imported.calendar || !imported.timetables) throw new Error('Invalid');
-          state = { ...createDefaultState(), ...imported };
+          ownState = { ...createDefaultState(), ...imported };
+          friendViewData = null;
           saveState();
           closeModal();
-          switchTab(state.activeTab);
+          renderProfileBar();
+          switchTab(ownState.activeTab);
           showToast('데이터가 성공적으로 복원되었습니다.');
         } catch (err) {
           showToast('올바른 백업 파일이 아닙니다.');
@@ -645,13 +957,9 @@
       const ySel = document.getElementById('memo-year-select');
       const mSel = document.getElementById('memo-month-select');
       ySel.innerHTML = '';
-      for (let y = 2024; y <= 2032; y++) {
-        ySel.innerHTML += `<option value="${y}">${y}년</option>`;
-      }
+      for (let y = 2024; y <= 2032; y++) ySel.innerHTML += `<option value="${y}">${y}년</option>`;
       mSel.innerHTML = '';
-      for (let m = 1; m <= 12; m++) {
-        mSel.innerHTML += `<option value="${m}">${m}월</option>`;
-      }
+      for (let m = 1; m <= 12; m++) mSel.innerHTML += `<option value="${m}">${m}월</option>`;
     }
 
     function getMemoKey() {
@@ -659,11 +967,14 @@
     }
 
     function renderMemoTab() {
+      const st = getViewState();
       document.getElementById('memo-year-select').value = memoYear;
       document.getElementById('memo-month-select').value = memoMonth;
       const editor = document.getElementById('memo-editor');
-      editor.innerHTML = state.memos[getMemoKey()] || '';
-      document.getElementById('memo-save-status').textContent = '자동 저장됨';
+      editor.innerHTML = (st.memos && st.memos[getMemoKey()]) || '';
+      editor.contentEditable = !isFriendMode();
+      document.getElementById('memo-toolbar').classList.toggle('hidden', isFriendMode());
+      document.getElementById('memo-save-status').textContent = isFriendMode() ? '읽기 전용' : '자동 저장됨';
     }
 
     function onMemoDateSelect() {
@@ -680,17 +991,19 @@
     }
 
     function execMemoCmd(cmd, val = null) {
+      if (isFriendMode()) return;
       document.getElementById('memo-editor').focus();
       document.execCommand(cmd, false, val);
       scheduleMemoSave();
     }
 
     function scheduleMemoSave() {
+      if (isFriendMode()) return;
       const badge = document.getElementById('memo-save-status');
       badge.textContent = '저장 중...';
       clearTimeout(memoSaveTimer);
       memoSaveTimer = setTimeout(() => {
-        state.memos[getMemoKey()] = document.getElementById('memo-editor').innerHTML;
+        ownState.memos[getMemoKey()] = document.getElementById('memo-editor').innerHTML;
         saveState();
         badge.textContent = '자동 저장됨';
       }, 300);
@@ -699,10 +1012,10 @@
     document.getElementById('memo-editor').addEventListener('input', scheduleMemoSave);
 
     /* =========================================================================
-       TAB 2: 하루 일과 시간표 (Everytime-style)
+       TAB 2: 하루 일과 시간표 (No red line, Detail popup first, Location separated)
     ========================================================================= */
     function getActivePreset() {
-      const tt = state.timetables;
+      const tt = getViewState().timetables;
       return tt.presets.find(p => p.id === tt.activePresetId) || tt.presets[0];
     }
 
@@ -712,18 +1025,19 @@
     }
 
     function renderTimetableTab() {
-      const tt = state.timetables;
+      const tt = getViewState().timetables;
       const preset = getActivePreset();
+      const readOnly = isFriendMode();
 
-      // Preset select
+      document.getElementById('tt-manage-btn').classList.toggle('hidden', readOnly);
+      document.getElementById('tt-add-btn').classList.toggle('hidden', readOnly);
+
       const pSel = document.getElementById('tt-preset-select');
       pSel.innerHTML = tt.presets.map(p => `<option value="${p.id}" ${p.id === preset.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
 
-      // View toggle
       document.getElementById('tt-view-week').className = `px-2.5 py-1 rounded-lg font-medium transition ${tt.viewMode === 'week' ? 'bg-indigo-600 text-white' : 'text-zinc-400'}`;
       document.getElementById('tt-view-day').className = `px-2.5 py-1 rounded-lg font-medium transition ${tt.viewMode === 'day' ? 'bg-indigo-600 text-white' : 'text-zinc-400'}`;
 
-      // Hours selects
       const sSel = document.getElementById('tt-start-hour');
       const eSel = document.getElementById('tt-end-hour');
       sSel.innerHTML = '';
@@ -731,7 +1045,6 @@
       eSel.innerHTML = '';
       for (let h = 18; h <= 24; h++) eSel.innerHTML += `<option value="${h}" ${h === tt.endHour ? 'selected' : ''}>${String(h).padStart(2,'0')}:00</option>`;
 
-      // Day pills (only for day view)
       const dayPills = document.getElementById('tt-day-pills');
       if (tt.viewMode === 'day') {
         dayPills.classList.remove('hidden');
@@ -744,7 +1057,6 @@
         dayPills.classList.remove('flex');
       }
 
-      // Render Grid
       const visibleDays = tt.viewMode === 'week' ? [0,1,2,3,4,5,6] : [tt.selectedDay];
       const headerEl = document.getElementById('tt-grid-header');
       headerEl.style.gridTemplateColumns = `42px repeat(${visibleDays.length}, minmax(0, 1fr))`;
@@ -752,14 +1064,13 @@
         <div class="${d === 5 ? 'text-[#60A5FA]' : d === 6 ? 'text-[#F87171]' : 'text-zinc-200'}">${DAYS_KO[d]}</div>
       `).join('');
 
-      const hourHeight = 46; // px per hour
+      const hourHeight = 46;
       const totalHours = Math.max(1, tt.endHour - tt.startHour);
       const totalHeight = totalHours * hourHeight;
 
       const bodyEl = document.getElementById('tt-grid-body');
       let gridHtml = `<div class="relative grid" style="grid-template-columns: 42px repeat(${visibleDays.length}, minmax(0, 1fr)); height: ${totalHeight}px;">`;
 
-      // Time labels column
       gridHtml += `<div class="relative border-r border-[#26262C] bg-[#121216]">`;
       for (let h = tt.startHour; h < tt.endHour; h++) {
         const top = (h - tt.startHour) * hourHeight;
@@ -767,18 +1078,17 @@
       }
       gridHtml += `</div>`;
 
-      // Day columns
       visibleDays.forEach(dayIdx => {
         gridHtml += `<div class="relative border-r border-[#26262C]/60 last:border-r-0">`;
-        // Hour slot cells (clickable to add)
         for (let h = tt.startHour; h < tt.endHour; h++) {
           const top = (h - tt.startHour) * hourHeight;
           const startStr = `${String(h).padStart(2,'0')}:00`;
           const endStr = `${String(Math.min(23, h+1)).padStart(2,'0')}:00`;
-          gridHtml += `<div onclick="openTimetableEventModal(null, ${dayIdx}, '${startStr}', '${endStr}')" class="absolute w-full border-b border-[#26262C]/50 hover:bg-white/[0.03] cursor-pointer" style="top:${top}px; height:${hourHeight}px;"></div>`;
+          const clickAttr = readOnly ? '' : `onclick="openTimetableEventModal(null, ${dayIdx}, '${startStr}', '${endStr}')"`;
+          gridHtml += `<div ${clickAttr} class="absolute w-full border-b border-[#26262C]/50 ${readOnly ? '' : 'hover:bg-white/[0.03] cursor-pointer'}" style="top:${top}px; height:${hourHeight}px;"></div>`;
         }
 
-        // Render events for this day
+        // Render events: ONLY Title & Location shown on the block
         const dayEvents = preset.events.filter(ev => ev.days.includes(dayIdx));
         dayEvents.forEach(ev => {
           const sMin = timeToMinutes(ev.start);
@@ -790,15 +1100,15 @@
           const clampedS = Math.max(sMin, minStart);
           const clampedE = Math.min(eMin, maxEnd);
           const top = ((clampedS - minStart) / 60) * hourHeight;
-          const height = Math.max(18, ((clampedE - clampedS) / 60) * hourHeight - 2);
+          const height = Math.max(20, ((clampedE - clampedS) / 60) * hourHeight - 2);
+          const loc = ev.location || '';
 
           gridHtml += `
-            <div onclick="event.stopPropagation(); openTimetableEventModal('${ev.id}')"
+            <div onclick="event.stopPropagation(); openTimetableDetailModal('${ev.id}')"
               class="absolute left-0.5 right-0.5 rounded-lg px-1.5 py-1 overflow-hidden cursor-pointer shadow-sm border border-white/10 hover:brightness-110 transition"
               style="top:${top + 1}px; height:${height}px; background-color:${ev.color}33; border-left: 3px solid ${ev.color};">
               <div class="text-[11px] font-bold text-white leading-tight truncate">${escapeHtml(ev.title)}</div>
-              ${height > 30 ? `<div class="text-[9px] text-zinc-200/80 truncate">${ev.start}~${ev.end}</div>` : ''}
-              ${height > 44 && ev.memo ? `<div class="text-[9px] text-zinc-300/70 truncate">${escapeHtml(ev.memo)}</div>` : ''}
+              ${height > 28 && loc ? `<div class="text-[9.5px] text-zinc-200/85 truncate mt-0.5">${escapeHtml(loc)}</div>` : ''}
             </div>
           `;
         });
@@ -806,32 +1116,68 @@
         gridHtml += `</div>`;
       });
 
-      // Current time indicator line
-      const now = new Date();
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      if (nowMin >= tt.startHour * 60 && nowMin <= tt.endHour * 60) {
-        const lineTop = ((nowMin - tt.startHour * 60) / 60) * hourHeight;
-        gridHtml += `<div class="absolute left-[42px] right-0 h-[1.5px] bg-rose-500/80 pointer-events-none z-10" style="top:${lineTop}px"><div class="w-2 h-2 rounded-full bg-rose-500 -mt-[3px] -ml-1"></div></div>`;
-      }
-
       gridHtml += `</div>`;
       bodyEl.innerHTML = gridHtml;
     }
 
+    // NEW: Detail View Modal before Edit Modal
+    function openTimetableDetailModal(evId) {
+      const preset = getActivePreset();
+      const ev = preset.events.find(x => x.id === evId);
+      if (!ev) return;
+
+      const dayLabels = ev.days.map(d => DAYS_KO[d]).join(', ');
+      const readOnly = isFriendMode();
+
+      openModal('일정 상세 정보', `
+        <div class="space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-1.5 self-stretch rounded-full shrink-0" style="background-color:${ev.color}"></div>
+            <div class="space-y-2.5 flex-1 min-w-0">
+              <div>
+                <div class="text-[11px] text-[#8E8E98]">일정 이름</div>
+                <div class="text-base font-bold text-white mt-0.5">${escapeHtml(ev.title)}</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-[#8E8E98]">시간</div>
+                <div class="text-sm font-medium text-zinc-100 mt-0.5">${dayLabels} · ${ev.start} ~ ${ev.end}</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-[#8E8E98]">장소</div>
+                <div class="text-sm text-zinc-200 mt-0.5">${ev.location ? escapeHtml(ev.location) : '<span class="text-zinc-500">지정된 장소 없음</span>'}</div>
+              </div>
+              ${ev.memo ? `
+                <div>
+                  <div class="text-[11px] text-[#8E8E98]">메모</div>
+                  <div class="text-xs text-zinc-300 mt-0.5 leading-relaxed bg-[#0A0A0C] border border-[#26262C] rounded-xl p-2.5">${escapeHtml(ev.memo)}</div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+          ${!readOnly ? `
+            <div class="flex gap-2 pt-2 border-t border-[#26262C]">
+              <button onclick="openTimetableEventModal('${ev.id}')" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">정보 수정</button>
+              <button onclick="deleteTimetableEvent('${ev.id}')" class="px-4 py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 text-sm font-semibold transition">삭제</button>
+            </div>
+          ` : ''}
+        </div>
+      `);
+    }
+
     function switchTimetablePreset(id) {
-      state.timetables.activePresetId = id;
+      getViewState().timetables.activePresetId = id;
       saveState();
       renderTimetableTab();
     }
 
     function setTimetableView(mode) {
-      state.timetables.viewMode = mode;
+      getViewState().timetables.viewMode = mode;
       saveState();
       renderTimetableTab();
     }
 
     function selectTimetableDay(d) {
-      state.timetables.selectedDay = d;
+      getViewState().timetables.selectedDay = d;
       saveState();
       renderTimetableTab();
     }
@@ -840,15 +1186,16 @@
       const s = Number(document.getElementById('tt-start-hour').value);
       const e = Number(document.getElementById('tt-end-hour').value);
       if (s < e) {
-        state.timetables.startHour = s;
-        state.timetables.endHour = e;
+        getViewState().timetables.startHour = s;
+        getViewState().timetables.endHour = e;
         saveState();
         renderTimetableTab();
       }
     }
 
     function openPresetModal() {
-      const presets = state.timetables.presets;
+      if (isFriendMode()) return;
+      const presets = ownState.timetables.presets;
       const listHtml = presets.map(p => `
         <div class="flex items-center justify-between gap-2 bg-[#0A0A0C] border border-[#26262C] rounded-xl p-2.5">
           <input type="text" value="${escapeHtml(p.name)}" onchange="renamePreset('${p.id}', this.value)" class="flex-1 bg-transparent text-sm text-white focus:outline-none" />
@@ -872,15 +1219,15 @@
       const name = inp.value.trim();
       if (!name) return;
       const newId = 'preset_' + Date.now();
-      state.timetables.presets.push({ id: newId, name, events: [] });
-      state.timetables.activePresetId = newId;
+      ownState.timetables.presets.push({ id: newId, name, events: [] });
+      ownState.timetables.activePresetId = newId;
       saveState();
       openPresetModal();
       renderTimetableTab();
     }
 
     function renamePreset(id, name) {
-      const p = state.timetables.presets.find(x => x.id === id);
+      const p = ownState.timetables.presets.find(x => x.id === id);
       if (p && name.trim()) {
         p.name = name.trim();
         saveState();
@@ -889,10 +1236,10 @@
     }
 
     function deletePreset(id) {
-      if (state.timetables.presets.length <= 1) return;
-      state.timetables.presets = state.timetables.presets.filter(x => x.id !== id);
-      if (state.timetables.activePresetId === id) {
-        state.timetables.activePresetId = state.timetables.presets[0].id;
+      if (ownState.timetables.presets.length <= 1) return;
+      ownState.timetables.presets = ownState.timetables.presets.filter(x => x.id !== id);
+      if (ownState.timetables.activePresetId === id) {
+        ownState.timetables.activePresetId = ownState.timetables.presets[0].id;
       }
       saveState();
       openPresetModal();
@@ -900,6 +1247,7 @@
     }
 
     function openTimetableEventModal(evId = null, defaultDay = 0, defaultStart = '09:00', defaultEnd = '10:00') {
+      if (isFriendMode()) return;
       const preset = getActivePreset();
       const ev = evId ? preset.events.find(x => x.id === evId) : null;
       const days = ev ? ev.days : [defaultDay];
@@ -912,8 +1260,12 @@
             <input id="tt-ev-title" type="text" value="${ev ? escapeHtml(ev.title) : ''}" placeholder="예: 알고리즘 공부, 헬스장" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
-            <label class="block text-xs text-[#8E8E98] mb-1">장소 / 메모</label>
-            <input id="tt-ev-memo" type="text" value="${ev ? escapeHtml(ev.memo) : ''}" placeholder="선택 사항" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            <label class="block text-xs text-[#8E8E98] mb-1">장소 (시간표 블록에 표시됨)</label>
+            <input id="tt-ev-location" type="text" value="${ev && ev.location ? escapeHtml(ev.location) : ''}" placeholder="예: 중앙도서관 3층, 301동" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#8E8E98] mb-1">메모 (상세 보기에서만 표시)</label>
+            <input id="tt-ev-memo" type="text" value="${ev && ev.memo ? escapeHtml(ev.memo) : ''}" placeholder="선택 사항" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
             <label class="block text-xs text-[#8E8E98] mb-1.5">요일 선택 (복수 선택 가능)</label>
@@ -958,6 +1310,7 @@
 
     function saveTimetableEvent(evId) {
       const title = document.getElementById('tt-ev-title').value.trim();
+      const location = document.getElementById('tt-ev-location').value.trim();
       const memo = document.getElementById('tt-ev-memo').value.trim();
       const start = document.getElementById('tt-ev-start').value;
       const end = document.getElementById('tt-ev-end').value;
@@ -971,7 +1324,6 @@
       if (timeToMinutes(start) >= timeToMinutes(end)) { warn.textContent = '종료 시간은 시작 시간보다 늦어야 합니다.'; warn.classList.remove('hidden'); return; }
 
       const preset = getActivePreset();
-      // Overlap check (informational toast)
       const sM = timeToMinutes(start), eM = timeToMinutes(end);
       const hasOverlap = preset.events.some(other => {
         if (other.id === evId) return false;
@@ -982,9 +1334,9 @@
 
       if (evId) {
         const idx = preset.events.findIndex(x => x.id === evId);
-        if (idx >= 0) preset.events[idx] = { id: evId, title, memo, days, start, end, color };
+        if (idx >= 0) preset.events[idx] = { id: evId, title, location, memo, days, start, end, color };
       } else {
-        preset.events.push({ id: 'tt_' + Date.now(), title, memo, days, start, end, color });
+        preset.events.push({ id: 'tt_' + Date.now(), title, location, memo, days, start, end, color });
       }
       saveState();
       closeModal();
@@ -993,6 +1345,7 @@
     }
 
     function deleteTimetableEvent(evId) {
+      if (isFriendMode()) return;
       const preset = getActivePreset();
       preset.events = preset.events.filter(x => x.id !== evId);
       saveState();
@@ -1002,15 +1355,42 @@
     }
 
     /* =========================================================================
-       TAB 3: 캘린더 & 카테고리별 할 일 (Hybrid)
+       TAB 3: 모던 캘린더 & 카테고리별 할 일 (Gold border on completion + Dropdown)
     ========================================================================= */
     let calYear = nowInit.getFullYear();
     let calMonth = nowInit.getMonth() + 1;
     let calSelectedDate = getTodayStr();
 
+    function initCalJumpSelectors() {
+      const ySel = document.getElementById('cal-jump-year');
+      const mSel = document.getElementById('cal-jump-month');
+      ySel.innerHTML = '';
+      for (let y = 2022; y <= 2035; y++) ySel.innerHTML += `<option value="${y}">${y}년</option>`;
+      mSel.innerHTML = '';
+      for (let m = 1; m <= 12; m++) mSel.innerHTML += `<option value="${m}">${m}월</option>`;
+    }
+
+    function toggleCalDatePicker() {
+      const picker = document.getElementById('cal-date-picker');
+      const willShow = picker.classList.contains('hidden');
+      if (willShow) {
+        document.getElementById('cal-jump-year').value = calYear;
+        document.getElementById('cal-jump-month').value = calMonth;
+      }
+      picker.classList.toggle('hidden');
+    }
+
+    function applyCalDateJump() {
+      calYear = Number(document.getElementById('cal-jump-year').value);
+      calMonth = Number(document.getElementById('cal-jump-month').value);
+      document.getElementById('cal-date-picker').classList.add('hidden');
+      renderCalendarTab();
+    }
+
     function getEventsForDate(dateStr) {
+      const cal = getViewState().calendar;
       const dayNum = Number(dateStr.split('-')[2]);
-      return state.calendar.events.filter(ev => {
+      return cal.events.filter(ev => {
         if (ev.date === dateStr) return true;
         if (ev.repeatMonthly) {
           const evDay = Number(ev.date.split('-')[2]);
@@ -1021,19 +1401,22 @@
     }
 
     function renderCalendarTab() {
+      const cal = getViewState().calendar;
+      const readOnly = isFriendMode();
       document.getElementById('cal-month-label').textContent = `${calYear}년 ${calMonth}월`;
+      document.getElementById('cal-add-event-btn').classList.toggle('hidden', readOnly);
+      document.getElementById('cal-cat-manage-btn').classList.toggle('hidden', readOnly);
 
       const firstDay = new Date(calYear, calMonth - 1, 1);
       const lastDay = new Date(calYear, calMonth, 0);
-      const startPad = getMondayIndex(firstDay); // 0=Mon..6=Sun
+      const startPad = getMondayIndex(firstDay);
       const totalDays = lastDay.getDate();
 
       const grid = document.getElementById('cal-grid');
       let html = '';
 
-      // Leading empty cells
       for (let i = 0; i < startPad; i++) {
-        html += `<div class="min-h-[68px]"></div>`;
+        html += `<div class="min-h-[64px] rounded-xl bg-transparent"></div>`;
       }
 
       const todayStr = getTodayStr();
@@ -1044,26 +1427,11 @@
         const isSelected = dStr === calSelectedDate;
         const isToday = dStr === todayStr;
 
-        // Todos stats for this day
-        const dayTodos = state.calendar.todos.filter(t => t.date === dStr);
+        const dayTodos = cal.todos.filter(t => t.date === dStr);
         const totalTodos = dayTodos.length;
         const doneTodos = dayTodos.filter(t => t.done).length;
-        const remaining = totalTodos - doneTodos;
+        const allTodosDone = totalTodos > 0 && doneTodos === totalTodos;
 
-        // Clover indicator color
-        let cloverFill = '#27272E';
-        let badgeText = '';
-        if (totalTodos > 0) {
-          if (remaining === 0) {
-            cloverFill = '#34D399';
-            badgeText = '✓';
-          } else {
-            cloverFill = '#3F3F4A';
-            badgeText = String(remaining);
-          }
-        }
-
-        // Events for this day
         const dayEvents = getEventsForDate(dStr);
         const visibleEvents = dayEvents.slice(0, 2);
         const extraCount = dayEvents.length - visibleEvents.length;
@@ -1071,24 +1439,25 @@
         const numColor = isSelected
           ? 'bg-white text-[#0A0A0C] font-bold'
           : isToday
-            ? 'bg-indigo-600/30 text-indigo-300 font-bold'
+            ? 'bg-indigo-600 text-white font-bold'
             : weekday === 5 ? 'text-[#60A5FA]' : weekday === 6 ? 'text-[#F87171]' : 'text-zinc-200';
 
+        // Thin gold border when all category todos on that date are completed
+        const cellBorder = allTodosDone
+          ? 'border border-[#EAB308]/85 shadow-[0_0_8px_rgba(234,179,8,0.18)]'
+          : isSelected
+            ? 'border border-white/25'
+            : 'border border-[#1E1E24]';
+
         html += `
-          <div onclick="selectCalDate('${dStr}')" class="min-h-[72px] p-1 rounded-xl flex flex-col items-center cursor-pointer transition ${isSelected ? 'bg-[#1C1C24] ring-1 ring-white/20' : 'hover:bg-[#16161A]'}">
-            <!-- Todomate-style clover icon -->
-            <div class="clover-badge mb-0.5">
-              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="${cloverFill}">
-                <circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="9" r="5.5"/><circle cx="9" cy="15" r="5.5"/><circle cx="15" cy="15" r="5.5"/>
-              </svg>
-              ${badgeText ? `<span class="absolute text-[9px] font-bold ${remaining === 0 ? 'text-[#0A0A0C]' : 'text-zinc-200'}">${badgeText}</span>` : ''}
+          <div onclick="selectCalDate('${dStr}')" class="min-h-[66px] p-1 rounded-xl flex flex-col justify-between cursor-pointer transition ${cellBorder} ${isSelected ? 'bg-[#1D1D26]' : 'bg-[#16161B]/60 hover:bg-[#1B1B22]'}">
+            <div class="flex items-center justify-between w-full px-0.5">
+              <div class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${numColor}">${d}</div>
+              ${totalTodos > 0 && !allTodosDone ? `<span class="text-[9px] font-semibold text-zinc-400">${totalTodos - doneTodos}</span>` : ''}
             </div>
-            <!-- Date number -->
-            <div class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] mb-1 ${numColor}">${d}</div>
-            <!-- Event mini bars -->
-            <div class="w-full space-y-0.5">
+            <div class="w-full space-y-0.5 mt-1">
               ${visibleEvents.map(ev => `
-                <div class="w-full text-[9px] leading-tight truncate px-1 py-[1px] rounded-[3px] text-zinc-100" style="background-color:${ev.color}28; border-left:2px solid ${ev.color}">
+                <div class="w-full text-[9px] leading-tight truncate px-1 py-[1.5px] rounded-[4px] text-zinc-100" style="background-color:${ev.color}30; border-left:2px solid ${ev.color}">
                   ${escapeHtml(ev.title)}
                 </div>
               `).join('')}
@@ -1123,18 +1492,19 @@
     }
 
     function renderCalSelectedDetail() {
+      const cal = getViewState().calendar;
+      const readOnly = isFriendMode();
       const [y, m, d] = calSelectedDate.split('-').map(Number);
       const wd = getKoreanWeekday(calSelectedDate);
       document.getElementById('cal-selected-date-title').textContent = `${y}년 ${m}월 ${d}일 (${wd})`;
 
-      // 1. Events
       const events = getEventsForDate(calSelectedDate);
       const evContainer = document.getElementById('cal-events-list');
       if (events.length === 0) {
         evContainer.innerHTML = `<div class="text-xs text-[#666672] bg-[#16161A]/60 border border-[#26262C]/60 rounded-xl px-3.5 py-3">등록된 일정이 없습니다.</div>`;
       } else {
         evContainer.innerHTML = events.map(ev => `
-          <div onclick="openCalEventModal('${ev.id}')" class="flex items-center gap-3 bg-[#16161A] hover:bg-[#1E1E24] border border-[#26262C] rounded-xl px-3.5 py-3 cursor-pointer transition">
+          <div ${readOnly ? '' : `onclick="openCalEventModal('${ev.id}')"`} class="flex items-center gap-3 bg-[#16161A] ${readOnly ? '' : 'hover:bg-[#1E1E24] cursor-pointer'} border border-[#26262C] rounded-xl px-3.5 py-3 transition">
             <div class="text-xs font-medium text-[#8E8E98] min-w-[54px]">${ev.allDay ? '하루종일' : `${ev.start}`}</div>
             <div class="w-1 h-6 rounded-full" style="background-color:${ev.color}"></div>
             <div class="flex-1 min-w-0">
@@ -1145,38 +1515,36 @@
         `).join('');
       }
 
-      // 2. Categories & Todos (Todomate-style)
       const catContainer = document.getElementById('cal-categories-todos');
-      const cats = state.calendar.categories;
-
-      catContainer.innerHTML = cats.map(cat => {
-        const todos = state.calendar.todos.filter(t => t.date === calSelectedDate && t.categoryId === cat.id);
+      catContainer.innerHTML = cal.categories.map(cat => {
+        const todos = cal.todos.filter(t => t.date === calSelectedDate && t.categoryId === cat.id);
         return `
           <div class="space-y-2">
-            <!-- Category Pill Header -->
-            <div class="inline-flex items-center gap-2 bg-[#16161A] border border-[#26262C] rounded-full pl-3.5 pr-1.5 py-1.5">
+            <div class="inline-flex items-center gap-2 bg-[#16161A] border border-[#26262C] rounded-full pl-3.5 ${readOnly ? 'pr-3.5' : 'pr-1.5'} py-1.5">
               <span class="w-2 h-2 rounded-full" style="background-color:${cat.color}"></span>
               <span class="text-sm font-bold" style="color:${cat.color}">${escapeHtml(cat.name)}</span>
-              <button onclick="showInlineTodoInput('${cat.id}')" class="w-6 h-6 rounded-full bg-[#26262C] hover:bg-[#363642] text-white flex items-center justify-center text-sm leading-none transition">+</button>
+              ${!readOnly ? `<button onclick="showInlineTodoInput('${cat.id}')" class="w-6 h-6 rounded-full bg-[#26262C] hover:bg-[#363642] text-white flex items-center justify-center text-sm leading-none transition">+</button>` : ''}
             </div>
 
-            <!-- Inline Quick Add Input (Hidden by default) -->
-            <div id="todo-add-box-${cat.id}" class="hidden flex items-center gap-2 pl-2">
-              <input id="todo-input-${cat.id}" type="text" placeholder="할 일을 입력하고 Enter..." onkeydown="if(event.key==='Enter') addTodoItem('${cat.id}')" class="flex-1 bg-[#16161A] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
-              <button onclick="addTodoItem('${cat.id}')" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">추가</button>
-            </div>
+            ${!readOnly ? `
+              <div id="todo-add-box-${cat.id}" class="hidden flex items-center gap-2 pl-2">
+                <input id="todo-input-${cat.id}" type="text" placeholder="할 일을 입력하고 Enter..." onkeydown="if(event.key==='Enter') addTodoItem('${cat.id}')" class="flex-1 bg-[#16161A] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                <button onclick="addTodoItem('${cat.id}')" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">추가</button>
+              </div>
+            ` : ''}
 
-            <!-- Todo Items -->
             <div class="space-y-1.5 pl-1">
               ${todos.map(t => `
                 <div class="flex items-center gap-2.5 bg-[#16161A]/80 border border-[#26262C]/70 rounded-xl px-3 py-2 group">
-                  <button onclick="toggleTodoDone('${t.id}')" class="w-5 h-5 rounded-md flex items-center justify-center border-2 transition shrink-0" style="border-color:${cat.color}; background-color:${t.done ? cat.color : 'transparent'}">
+                  <button ${readOnly ? 'disabled' : `onclick="toggleTodoDone('${t.id}')"`} class="w-5 h-5 rounded-md flex items-center justify-center border-2 transition shrink-0" style="border-color:${cat.color}; background-color:${t.done ? cat.color : 'transparent'}">
                     ${t.done ? `<svg class="w-3.5 h-3.5 text-[#0A0A0C]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
                   </button>
-                  <input type="text" value="${escapeHtml(t.text)}" onchange="editTodoText('${t.id}', this.value)" class="flex-1 bg-transparent text-sm focus:outline-none ${t.done ? 'line-through text-[#666672]' : 'text-zinc-100'}" />
-                  <button onclick="deleteTodoItem('${t.id}')" class="text-zinc-500 hover:text-red-400 p-1 transition">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                  </button>
+                  <input type="text" ${readOnly ? 'readonly' : `onchange="editTodoText('${t.id}', this.value)"`} value="${escapeHtml(t.text)}" class="flex-1 bg-transparent text-sm focus:outline-none ${t.done ? 'line-through text-[#666672]' : 'text-zinc-100'}" />
+                  ${!readOnly ? `
+                    <button onclick="deleteTodoItem('${t.id}')" class="text-zinc-500 hover:text-red-400 p-1 transition">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                  ` : ''}
                 </div>
               `).join('')}
             </div>
@@ -1188,28 +1556,22 @@
     function showInlineTodoInput(catId) {
       const box = document.getElementById(`todo-add-box-${catId}`);
       box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden')) {
-        document.getElementById(`todo-input-${catId}`).focus();
-      }
+      if (!box.classList.contains('hidden')) document.getElementById(`todo-input-${catId}`).focus();
     }
 
     function addTodoItem(catId) {
+      if (isFriendMode()) return;
       const inp = document.getElementById(`todo-input-${catId}`);
       const text = inp.value.trim();
       if (!text) return;
-      state.calendar.todos.push({
-        id: 'td_' + Date.now(),
-        date: calSelectedDate,
-        categoryId: catId,
-        text,
-        done: false
-      });
+      ownState.calendar.todos.push({ id: 'td_' + Date.now(), date: calSelectedDate, categoryId: catId, text, done: false });
       saveState();
       renderCalendarTab();
     }
 
     function toggleTodoDone(todoId) {
-      const t = state.calendar.todos.find(x => x.id === todoId);
+      if (isFriendMode()) return;
+      const t = ownState.calendar.todos.find(x => x.id === todoId);
       if (t) {
         t.done = !t.done;
         saveState();
@@ -1218,7 +1580,8 @@
     }
 
     function editTodoText(todoId, newText) {
-      const t = state.calendar.todos.find(x => x.id === todoId);
+      if (isFriendMode()) return;
+      const t = ownState.calendar.todos.find(x => x.id === todoId);
       if (t && newText.trim()) {
         t.text = newText.trim();
         saveState();
@@ -1226,13 +1589,15 @@
     }
 
     function deleteTodoItem(todoId) {
-      state.calendar.todos = state.calendar.todos.filter(x => x.id !== todoId);
+      if (isFriendMode()) return;
+      ownState.calendar.todos = ownState.calendar.todos.filter(x => x.id !== todoId);
       saveState();
       renderCalendarTab();
     }
 
     function openCalEventModal(evId = null) {
-      const ev = evId ? state.calendar.events.find(x => x.id === evId) : null;
+      if (isFriendMode()) return;
+      const ev = evId ? ownState.calendar.events.find(x => x.id === evId) : null;
       const color = ev ? ev.color : COLOR_PALETTE[2];
       const allDay = ev ? ev.allDay : true;
 
@@ -1295,16 +1660,10 @@
       const color = colorEl ? colorEl.value : COLOR_PALETTE[2];
 
       if (evId) {
-        const idx = state.calendar.events.findIndex(x => x.id === evId);
-        if (idx >= 0) {
-          state.calendar.events[idx] = { ...state.calendar.events[idx], title, allDay, start, end, repeatMonthly, memo, color };
-        }
+        const idx = ownState.calendar.events.findIndex(x => x.id === evId);
+        if (idx >= 0) ownState.calendar.events[idx] = { ...ownState.calendar.events[idx], title, allDay, start, end, repeatMonthly, memo, color };
       } else {
-        state.calendar.events.push({
-          id: 'ev_' + Date.now(),
-          date: calSelectedDate,
-          title, allDay, start, end, repeatMonthly, memo, color
-        });
+        ownState.calendar.events.push({ id: 'ev_' + Date.now(), date: calSelectedDate, title, allDay, start, end, repeatMonthly, memo, color });
       }
       saveState();
       closeModal();
@@ -1313,7 +1672,7 @@
     }
 
     function deleteCalEvent(evId) {
-      state.calendar.events = state.calendar.events.filter(x => x.id !== evId);
+      ownState.calendar.events = ownState.calendar.events.filter(x => x.id !== evId);
       saveState();
       closeModal();
       renderCalendarTab();
@@ -1321,7 +1680,8 @@
     }
 
     function openCategoryManagerModal() {
-      const cats = state.calendar.categories;
+      if (isFriendMode()) return;
+      const cats = ownState.calendar.categories;
       const listHtml = cats.map(c => `
         <div class="flex items-center gap-2 bg-[#0A0A0C] border border-[#26262C] rounded-xl p-2">
           <input type="color" value="${c.color}" onchange="updateCategory('${c.id}', null, this.value)" class="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer" />
@@ -1349,14 +1709,14 @@
       const name = document.getElementById('new-cat-name').value.trim();
       const color = document.getElementById('new-cat-color').value;
       if (!name) return;
-      state.calendar.categories.push({ id: 'cat_' + Date.now(), name, color });
+      ownState.calendar.categories.push({ id: 'cat_' + Date.now(), name, color });
       saveState();
       openCategoryManagerModal();
       renderCalendarTab();
     }
 
     function updateCategory(id, name, color) {
-      const c = state.calendar.categories.find(x => x.id === id);
+      const c = ownState.calendar.categories.find(x => x.id === id);
       if (!c) return;
       if (name !== null && name.trim()) c.name = name.trim();
       if (color !== null) c.color = color;
@@ -1365,8 +1725,8 @@
     }
 
     function deleteCategory(id) {
-      state.calendar.categories = state.calendar.categories.filter(x => x.id !== id);
-      state.calendar.todos = state.calendar.todos.filter(t => t.categoryId !== id);
+      ownState.calendar.categories = ownState.calendar.categories.filter(x => x.id !== id);
+      ownState.calendar.todos = ownState.calendar.todos.filter(t => t.categoryId !== id);
       saveState();
       openCategoryManagerModal();
       renderCalendarTab();
@@ -1379,20 +1739,20 @@
     let habitShowMonthly = false;
 
     function getHabitStreak(habitId, upToDateStr) {
+      const hb = getViewState().habits;
       let streak = 0;
       let cur = parseDateStr(upToDateStr);
-      const habit = state.habits.items.find(h => h.id === habitId);
+      const habit = hb.items.find(h => h.id === habitId);
       if (!habit) return 0;
 
       for (let i = 0; i < 365; i++) {
         const dStr = formatDateStr(cur.getFullYear(), cur.getMonth() + 1, cur.getDate());
         const wd = getMondayIndex(cur);
         if (habit.days.includes(wd)) {
-          const logs = state.habits.logs[dStr] || [];
+          const logs = hb.logs[dStr] || [];
           if (logs.includes(habitId)) {
             streak++;
           } else {
-            // If today isn't checked yet, allow streak up to yesterday
             if (i === 0) {
               cur.setDate(cur.getDate() - 1);
               continue;
@@ -1406,13 +1766,17 @@
     }
 
     function renderHabitsTab() {
+      const hb = getViewState().habits;
+      const readOnly = isFriendMode();
+      document.getElementById('habit-add-btn').classList.toggle('hidden', readOnly);
+
       const [y, m, d] = habitSelectedDate.split('-').map(Number);
       const wd = getKoreanWeekday(habitSelectedDate);
       document.getElementById('habit-date-label').textContent = `${y}년 ${m}월 ${d}일 (${wd})`;
 
       const selDayIdx = getMondayIndex(parseDateStr(habitSelectedDate));
-      const activeToday = state.habits.items.filter(h => h.days.includes(selDayIdx));
-      const logsToday = state.habits.logs[habitSelectedDate] || [];
+      const activeToday = hb.items.filter(h => h.days.includes(selDayIdx));
+      const logsToday = hb.logs[habitSelectedDate] || [];
       const doneCount = activeToday.filter(h => logsToday.includes(h.id)).length;
       const pct = activeToday.length === 0 ? 0 : Math.round((doneCount / activeToday.length) * 100);
 
@@ -1435,12 +1799,11 @@
       dailyEl.classList.remove('hidden');
       monthlyEl.classList.add('hidden');
 
-      if (state.habits.items.length === 0) {
-        dailyEl.innerHTML = `<div class="text-center py-10 text-sm text-[#8E8E98]">등록된 루틴이 없습니다. '+ 루틴 추가'를 눌러 시작해 보세요!</div>`;
+      if (hb.items.length === 0) {
+        dailyEl.innerHTML = `<div class="text-center py-10 text-sm text-[#8E8E98]">등록된 루틴이 없습니다.</div>`;
         return;
       }
 
-      // Compute current week dates (Mon..Sun) around habitSelectedDate
       const baseDate = parseDateStr(habitSelectedDate);
       const monOffset = getMondayIndex(baseDate);
       const weekDates = [];
@@ -1454,7 +1817,7 @@
       let html = '';
 
       groups.forEach(group => {
-        const items = state.habits.items.filter(h => h.group === group);
+        const items = hb.items.filter(h => h.group === group);
         if (items.length === 0) return;
 
         html += `<div class="space-y-2">
@@ -1467,7 +1830,7 @@
             return `
               <div class="bg-[#16161A] border border-[#26262C] rounded-2xl p-3.5 space-y-3 ${!isActiveDay ? 'opacity-50' : ''}">
                 <div class="flex items-center justify-between gap-2">
-                  <div onclick="toggleHabitDone('${h.id}')" class="flex items-center gap-3 flex-1 cursor-pointer">
+                  <div ${readOnly ? '' : `onclick="toggleHabitDone('${h.id}')"`} class="flex items-center gap-3 flex-1 ${readOnly ? '' : 'cursor-pointer'}">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl transition" style="background-color:${isDone ? h.color : h.color + '22'}">
                       ${isDone ? `<svg class="w-5 h-5 text-[#0A0A0C]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : h.emoji}
                     </div>
@@ -1479,15 +1842,16 @@
                       </div>
                     </div>
                   </div>
-                  <button onclick="openHabitModal('${h.id}')" class="p-1.5 rounded-lg hover:bg-[#26262C] text-zinc-400 hover:text-white">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01"/></svg>
-                  </button>
+                  ${!readOnly ? `
+                    <button onclick="openHabitModal('${h.id}')" class="p-1.5 rounded-lg hover:bg-[#26262C] text-zinc-400 hover:text-white">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01"/></svg>
+                    </button>
+                  ` : ''}
                 </div>
 
-                <!-- Mini 7-day strip -->
                 <div class="grid grid-cols-7 gap-1 pt-2 border-t border-[#26262C]/70">
                   ${weekDates.map((wDate, idx) => {
-                    const checked = (state.habits.logs[wDate] || []).includes(h.id);
+                    const checked = (hb.logs[wDate] || []).includes(h.id);
                     const isSel = wDate === habitSelectedDate;
                     return `
                       <div class="flex flex-col items-center gap-1">
@@ -1507,20 +1871,21 @@
     }
 
     function renderHabitMonthlyPanel(year, month) {
+      const hb = getViewState().habits;
       const daysInMonth = new Date(year, month, 0).getDate();
       const el = document.getElementById('habit-monthly-panel');
 
-      if (state.habits.items.length === 0) {
+      if (hb.items.length === 0) {
         el.innerHTML = `<div class="text-center py-8 text-sm text-[#8E8E98]">등록된 루틴이 없습니다.</div>`;
         return;
       }
 
-      el.innerHTML = state.habits.items.map(h => {
+      el.innerHTML = hb.items.map(h => {
         let doneTotal = 0;
         let dotsHtml = '';
         for (let d = 1; d <= daysInMonth; d++) {
           const dStr = formatDateStr(year, month, d);
-          const checked = (state.habits.logs[dStr] || []).includes(h.id);
+          const checked = (hb.logs[dStr] || []).includes(h.id);
           if (checked) doneTotal++;
           dotsHtml += `<div title="${d}일" class="w-4 h-4 rounded-[4px] flex items-center justify-center text-[8px]" style="background-color:${checked ? h.color : '#22222A'}; color:${checked ? '#0A0A0C' : '#666672'}">${d}</div>`;
         }
@@ -1542,8 +1907,9 @@
     }
 
     function toggleHabitDone(habitId) {
-      if (!state.habits.logs[habitSelectedDate]) state.habits.logs[habitSelectedDate] = [];
-      const arr = state.habits.logs[habitSelectedDate];
+      if (isFriendMode()) return;
+      if (!ownState.habits.logs[habitSelectedDate]) ownState.habits.logs[habitSelectedDate] = [];
+      const arr = ownState.habits.logs[habitSelectedDate];
       const idx = arr.indexOf(habitId);
       if (idx >= 0) arr.splice(idx, 1);
       else arr.push(habitId);
@@ -1569,7 +1935,8 @@
     }
 
     function openHabitModal(habitId = null) {
-      const h = habitId ? state.habits.items.find(x => x.id === habitId) : null;
+      if (isFriendMode()) return;
+      const h = habitId ? ownState.habits.items.find(x => x.id === habitId) : null;
       const emoji = h ? h.emoji : HABIT_EMOJIS[0];
       const color = h ? h.color : COLOR_PALETTE[3];
       const group = h ? h.group : '아침';
@@ -1638,10 +2005,10 @@
       if (days.length === 0) { showToast('최소 1개 요일을 선택해 주세요.'); return; }
 
       if (habitId) {
-        const idx = state.habits.items.findIndex(x => x.id === habitId);
-        if (idx >= 0) state.habits.items[idx] = { id: habitId, name, emoji, color, group, days };
+        const idx = ownState.habits.items.findIndex(x => x.id === habitId);
+        if (idx >= 0) ownState.habits.items[idx] = { id: habitId, name, emoji, color, group, days };
       } else {
-        state.habits.items.push({ id: 'hb_' + Date.now(), name, emoji, color, group, days });
+        ownState.habits.items.push({ id: 'hb_' + Date.now(), name, emoji, color, group, days });
       }
       saveState();
       closeModal();
@@ -1650,12 +2017,34 @@
     }
 
     function deleteHabit(habitId) {
-      state.habits.items = state.habits.items.filter(x => x.id !== habitId);
+      ownState.habits.items = ownState.habits.items.filter(x => x.id !== habitId);
       saveState();
       closeModal();
       renderHabitsTab();
       showToast('루틴이 삭제되었습니다.');
     }
+
+    /* =========================================================================
+       AUTO DATE ROLLOVER (Sync all 4 tabs when midnight passes)
+    ========================================================================= */
+    let lastKnownToday = getTodayStr();
+    function checkDateRollover() {
+      const currentToday = getTodayStr();
+      if (currentToday !== lastKnownToday) {
+        lastKnownToday = currentToday;
+        const [y, m] = currentToday.split('-').map(Number);
+        memoYear = y;
+        memoMonth = m;
+        calYear = y;
+        calMonth = m;
+        calSelectedDate = currentToday;
+        habitSelectedDate = currentToday;
+        getViewState().timetables.selectedDay = getMondayIndex(new Date());
+        switchTab(ownState.activeTab);
+        showToast('새로운 하루가 시작되어 오늘 날짜로 이동했습니다.');
+      }
+    }
+    setInterval(checkDateRollover, 30000);
 
     /* =========================================================================
        UTILITY & INIT
@@ -1667,7 +2056,10 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       initMemoSelectors();
-      switchTab(state.activeTab || 'calendar');
+      initCalJumpSelectors();
+      renderProfileBar();
+      ownState.timetables.selectedDay = getMondayIndex(new Date());
+      switchTab(ownState.activeTab || 'calendar');
     });
   </script>
 </body>
