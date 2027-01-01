@@ -80,6 +80,23 @@
     .safe-bottom {
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
+
+    /* Rewarding Gold Completion Effect for Calendar Cell */
+    @keyframes goldGlowPulse {
+      0%, 100% {
+        box-shadow: 0 0 8px rgba(250, 204, 21, 0.35), inset 0 0 10px rgba(250, 204, 21, 0.14);
+        border-color: rgba(250, 204, 21, 0.85);
+      }
+      50% {
+        box-shadow: 0 0 14px rgba(253, 224, 71, 0.6), inset 0 0 14px rgba(250, 204, 21, 0.24);
+        border-color: rgba(254, 240, 138, 1);
+      }
+    }
+    .gold-complete-cell {
+      border: 1.5px solid rgba(250, 204, 21, 0.9);
+      background: linear-gradient(145deg, rgba(250, 204, 21, 0.14) 0%, rgba(22, 22, 27, 0.92) 55%, rgba(234, 179, 8, 0.1) 100%) !important;
+      animation: goldGlowPulse 3s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-[#050507] text-[#F4F4F6] antialiased">
@@ -133,7 +150,7 @@
       </div>
     </div>
 
-    <!-- Friend View Banner (Visible only when viewing a friend's shared data) -->
+    <!-- Friend View Banner -->
     <div id="friend-banner" class="hidden px-4 py-2 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between text-xs">
       <span id="friend-banner-text" class="text-amber-300 font-medium">친구의 공유 기록을 보고 있습니다 (읽기 전용)</span>
       <button onclick="exitFriendView()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 font-semibold transition">내 계정으로 복귀</button>
@@ -142,7 +159,7 @@
     <!-- Main Scrollable Content Area -->
     <main class="flex-1 overflow-y-auto pb-24">
 
-      <!-- Private Tab Notice (shown in Friend View if tab is not shared) -->
+      <!-- Private Tab Notice -->
       <div id="private-tab-notice" class="hidden px-6 py-20 text-center space-y-2">
         <div class="text-3xl">🔒</div>
         <div class="text-sm font-bold text-white">비공개 탭입니다</div>
@@ -180,7 +197,6 @@
             <button onmousedown="event.preventDefault()" onclick="execMemoCmd('underline')" class="px-2.5 py-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-sm underline text-white border border-[#26262C]" title="밑줄">U</button>
             <button onmousedown="event.preventDefault()" onclick="execMemoCmd('strikeThrough')" class="px-2.5 py-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-sm line-through text-white border border-[#26262C]" title="취소선">S</button>
             <div class="w-px h-5 bg-[#26262C] mx-0.5"></div>
-            <!-- Alignment buttons -->
             <button onmousedown="event.preventDefault()" onclick="execMemoCmd('justifyLeft')" class="p-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-zinc-200 border border-[#26262C]" title="왼쪽 정렬">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14"/></svg>
             </button>
@@ -200,9 +216,9 @@
             <button onmousedown="event.preventDefault()" onclick="execMemoCmd('removeFormat')" class="px-2 py-1.5 rounded-lg bg-[#0A0A0C] hover:bg-[#26262C] text-xs text-zinc-300 border border-[#26262C]" title="서식 지우기">초기화</button>
           </div>
 
-          <!-- Row 2: Expanded Font family (KR & EN), Size, Colors -->
+          <!-- Row 2: Font family (KR & EN), Exact pt Size, Text & Highlight Colors with Custom Pickers -->
           <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#26262C]/70">
-            <select onchange="execMemoCmd('fontName', this.value)" class="bg-[#0A0A0C] border border-[#26262C] text-xs text-zinc-200 rounded-lg px-2 py-1.5 focus:outline-none max-w-[165px]">
+            <select onchange="execMemoCmd('fontName', this.value)" class="bg-[#0A0A0C] border border-[#26262C] text-xs text-zinc-200 rounded-lg px-2 py-1.5 focus:outline-none max-w-[150px]">
               <optgroup label="── 한국어 폰트 ──">
                 <option value="Pretendard, sans-serif">프리텐다드 (기본)</option>
                 <option value="'Noto Sans KR', sans-serif">본고딕 (Noto Sans)</option>
@@ -222,11 +238,20 @@
                 <option value="'Dancing Script', cursive">Dancing Script (Cursive)</option>
               </optgroup>
             </select>
-            <select onchange="execMemoCmd('fontSize', this.value)" class="bg-[#0A0A0C] border border-[#26262C] text-xs text-zinc-200 rounded-lg px-2 py-1.5 focus:outline-none">
-              <option value="2">작게</option>
-              <option value="3" selected>보통</option>
-              <option value="4">크게</option>
-              <option value="5">제목</option>
+
+            <!-- Exact pt Font Size Selector -->
+            <select id="memo-pt-select" onchange="applyMemoFontSizePt(this.value)" class="bg-[#0A0A0C] border border-[#26262C] text-xs text-zinc-200 rounded-lg px-2 py-1.5 focus:outline-none">
+              <option value="9">9 pt</option>
+              <option value="10">10 pt</option>
+              <option value="11" selected>11 pt</option>
+              <option value="12">12 pt</option>
+              <option value="14">14 pt</option>
+              <option value="16">16 pt</option>
+              <option value="18">18 pt</option>
+              <option value="20">20 pt</option>
+              <option value="24">24 pt</option>
+              <option value="28">28 pt</option>
+              <option value="32">32 pt</option>
             </select>
 
             <!-- Text Color Presets + Custom -->
@@ -237,16 +262,17 @@
               <button onmousedown="event.preventDefault()" onclick="execMemoCmd('foreColor', '#FBBF24')" class="w-4 h-4 rounded-full bg-[#FBBF24]"></button>
               <button onmousedown="event.preventDefault()" onclick="execMemoCmd('foreColor', '#34D399')" class="w-4 h-4 rounded-full bg-[#34D399]"></button>
               <button onmousedown="event.preventDefault()" onclick="execMemoCmd('foreColor', '#60A5FA')" class="w-4 h-4 rounded-full bg-[#60A5FA]"></button>
-              <input type="color" value="#A78BFA" onchange="execMemoCmd('foreColor', this.value)" class="w-4 h-4 bg-transparent border-0 p-0 cursor-pointer" title="직접 색상 선택" />
+              <input type="color" value="#A78BFA" onchange="execMemoCmd('foreColor', this.value)" class="w-4 h-4 bg-transparent border-0 p-0 cursor-pointer" title="직접 글자색 선택" />
             </div>
 
-            <!-- Highlight Color -->
+            <!-- Highlight Color Presets + Custom Picker -->
             <div class="flex items-center gap-1 bg-[#0A0A0C] border border-[#26262C] rounded-lg px-1.5 py-1">
               <span class="text-[11px] text-[#8E8E98] mr-0.5">배경</span>
               <button onmousedown="event.preventDefault()" onclick="execMemoCmd('hiliteColor', 'transparent')" class="w-4 h-4 rounded-full bg-[#0A0A0C] border border-zinc-500 text-[9px] flex items-center justify-center text-zinc-400" title="배경 없음">×</button>
               <button onmousedown="event.preventDefault()" onclick="execMemoCmd('hiliteColor', '#422006')" class="w-4 h-4 rounded-full bg-amber-900 border border-amber-600"></button>
               <button onmousedown="event.preventDefault()" onclick="execMemoCmd('hiliteColor', '#1E3A8A')" class="w-4 h-4 rounded-full bg-blue-900 border border-blue-500"></button>
               <button onmousedown="event.preventDefault()" onclick="execMemoCmd('hiliteColor', '#4C1D95')" class="w-4 h-4 rounded-full bg-purple-900 border border-purple-500"></button>
+              <input type="color" value="#065F46" onchange="execMemoCmd('hiliteColor', this.value)" class="w-4 h-4 bg-transparent border-0 p-0 cursor-pointer" title="직접 배경색 선택" />
             </div>
           </div>
         </div>
@@ -256,17 +282,19 @@
           id="memo-editor"
           contenteditable="true"
           data-placeholder="이번 달 목표, 읽고 싶은 책, 꼭 이루고 싶은 계획 등을 자유롭게 작성해 보세요..."
-          class="min-h-[380px] bg-[#16161A] border border-[#26262C] rounded-2xl p-4 text-[15px] leading-relaxed text-[#F4F4F6] focus:border-indigo-500/60 transition"
+          class="min-h-[380px] bg-[#16161A] border border-[#26262C] rounded-2xl p-4 text-[11pt] leading-relaxed text-[#F4F4F6] focus:border-indigo-500/60 transition"
         ></div>
       </section>
 
       <!-- ==================== TAB 2: 하루 일과 시간표 ==================== -->
-      <section id="tab-timetable" class="tab-panel hidden px-3 py-4 space-y-3">
-        <!-- Preset & Action Bar -->
+      <section id="tab-timetable" class="tab-panel hidden px-2 py-4 space-y-3">
+        <!-- Weekday/Weekend Dropdown & Action Bar -->
         <div class="flex flex-wrap items-center justify-between gap-2 bg-[#16161A] border border-[#26262C] rounded-2xl p-2.5">
-          <div class="flex items-center gap-1.5 flex-1 min-w-[160px]">
-            <select id="tt-preset-select" onchange="switchTimetablePreset(this.value)" class="flex-1 bg-[#0A0A0C] border border-[#26262C] text-sm font-semibold text-white rounded-xl px-2.5 py-1.5 focus:outline-none"></select>
-            <button id="tt-manage-btn" onclick="openPresetModal()" class="p-1.5 rounded-xl bg-[#0A0A0C] hover:bg-[#26262C] border border-[#26262C] text-zinc-300 text-xs" title="시간표 관리">관리</button>
+          <div class="flex items-center gap-1.5 flex-1 min-w-[140px]">
+            <select id="tt-group-select" onchange="switchTimetableGroup(this.value)" class="flex-1 bg-[#0A0A0C] border border-[#26262C] text-sm font-semibold text-white rounded-xl px-2.5 py-1.5 focus:outline-none">
+              <option value="weekday">평일 (월~금)</option>
+              <option value="weekend">주말 (토~일)</option>
+            </select>
           </div>
           <div class="flex items-center gap-1.5">
             <div class="flex bg-[#0A0A0C] border border-[#26262C] rounded-xl p-0.5 text-xs">
@@ -288,15 +316,15 @@
           <div id="tt-day-pills" class="hidden items-center gap-1"></div>
         </div>
 
-        <!-- Timetable Grid Container -->
+        <!-- Timetable Grid Container (Wider & More Readable) -->
         <div class="bg-[#16161A] border border-[#26262C] rounded-2xl overflow-hidden">
           <div id="tt-grid-header" class="grid border-b border-[#26262C] bg-[#121216] text-center text-xs font-semibold py-2"></div>
-          <div id="tt-grid-body" class="relative overflow-y-auto max-h-[540px]"></div>
+          <div id="tt-grid-body" class="relative overflow-y-auto max-h-[560px]"></div>
         </div>
       </section>
 
       <!-- ==================== TAB 3: 캘린더 & 카테고리별 할 일 ==================== -->
-      <section id="tab-calendar" class="tab-panel px-3 py-4 space-y-4">
+      <section id="tab-calendar" class="tab-panel px-2.5 py-4 space-y-4">
         <!-- Calendar Header with Year/Month Dropdown Trigger -->
         <div class="flex items-center justify-between px-1 relative">
           <div class="relative">
@@ -326,7 +354,7 @@
         </div>
 
         <!-- Modern Calendar Card -->
-        <div class="bg-[#121216] border border-[#26262C] rounded-2xl p-2 space-y-1.5">
+        <div class="bg-[#121216] border border-[#26262C] rounded-2xl p-1.5 space-y-1.5">
           <!-- Weekday Labels (Mon-Sun) -->
           <div class="grid grid-cols-7 text-center text-[11px] font-semibold pb-1 border-b border-[#26262C]/70">
             <div class="text-zinc-400">월</div>
@@ -343,13 +371,14 @@
         </div>
 
         <!-- Selected Date Detail Panel -->
-        <div class="pt-1 space-y-5">
-          <!-- Selected Date Title -->
-          <div class="flex items-center justify-between px-1">
-            <div>
-              <h3 id="cal-selected-date-title" class="text-lg font-bold text-white">2027년 1월 1일 (금)</h3>
+        <div class="pt-1 px-0.5 space-y-5">
+          <!-- Selected Date Title + Reset Day Button + Add Event -->
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="cal-selected-date-title" class="text-[17px] font-bold text-white truncate">2027년 1월 1일 (금)</h3>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="cal-reset-day-btn" onclick="openResetDayModal()" class="px-2.5 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-xs font-semibold text-red-400 transition">이 날 비우기</button>
+              <button id="cal-add-event-btn" onclick="openCalEventModal()" class="px-3 py-1.5 rounded-xl bg-[#16161A] hover:bg-[#26262C] border border-[#26262C] text-xs font-semibold text-indigo-400 transition">+ 일정 추가</button>
             </div>
-            <button id="cal-add-event-btn" onclick="openCalEventModal()" class="px-3 py-1.5 rounded-xl bg-[#16161A] hover:bg-[#26262C] border border-[#26262C] text-xs font-semibold text-indigo-400 transition">+ 일정 추가</button>
           </div>
 
           <!-- Section 1: Events on Selected Date -->
@@ -369,27 +398,13 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: 습관 & 루틴 트래커 ==================== -->
+      <!-- ==================== TAB 4: 습관 & 루틴 트래커 (No Top Date Bar) ==================== -->
       <section id="tab-habits" class="tab-panel hidden px-4 py-4 space-y-4">
-        <!-- Date Navigator & View Toggle -->
-        <div class="flex items-center justify-between bg-[#16161A] border border-[#26262C] rounded-2xl p-2.5">
-          <button onclick="shiftHabitDate(-1)" class="p-1.5 rounded-xl hover:bg-[#26262C] text-zinc-300 transition">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <div class="flex items-center gap-2">
-            <span id="habit-date-label" class="text-sm font-bold text-white">2027년 1월 1일 (금)</span>
-            <button onclick="goHabitToday()" class="text-[11px] px-2 py-0.5 rounded-full bg-[#0A0A0C] border border-[#26262C] text-zinc-300 hover:text-white">오늘</button>
-          </div>
-          <button onclick="shiftHabitDate(1)" class="p-1.5 rounded-xl hover:bg-[#26262C] text-zinc-300 transition">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-
         <!-- Daily Progress Card -->
         <div class="bg-[#16161A] border border-[#26262C] rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span id="habit-progress-text" class="text-sm font-semibold text-white">오늘 달성률 0% (0/0)</span>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
               <button id="habit-monthly-toggle" onclick="toggleHabitMonthlyView()" class="text-xs px-2.5 py-1 rounded-lg bg-[#0A0A0C] border border-[#26262C] text-zinc-300 hover:text-white transition">월간 기록 보기</button>
               <button id="habit-add-btn" onclick="openHabitModal()" class="text-xs px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">+ 루틴 추가</button>
             </div>
@@ -468,7 +483,13 @@
       '#818CF8', '#60A5FA', '#38BDF8', '#34D399', '#A3E635',
       '#FBBF24', '#FB923C', '#F87171', '#F472B6', '#A78BFA'
     ];
-    const HABIT_EMOJIS = ['💧', '🏃', '📖', '🧘', '💊', '✍️', '💪', '🛏️', '🥗', '💻', '🇬🇧', '🎵'];
+    // Expanded Habit Icons (Original 12 preserved + 28 practical additions = 40 total)
+    const HABIT_EMOJIS = [
+      '💧', '🏃', '📖', '🧘', '💊', '✍️', '💪', '🛏️', '🥗', '💻', '🇬🇧', '🎵',
+      '☀️', '🌙', '🪥', '🚿', '🧴', '🧹', '🧺', '🍳', '☕', '🍎', '🚫', '🚶',
+      '🚴', '🏊', '🏋️', '🤸', '📚', '📝', '🎯', '💰', '📈', '🎹', '🎨', '📷',
+      '🧠', '📱', '🌱', '🙏'
+    ];
 
     function getTodayStr() {
       const d = new Date();
@@ -494,6 +515,15 @@
       return (dateObj.getDay() + 6) % 7;
     }
 
+    function formatTime12h(time24) {
+      if (!time24) return '';
+      const [hStr, mStr] = time24.split(':');
+      let h = Number(hStr);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
     function createDefaultState() {
       const today = getTodayStr();
       const [ty, tm] = today.split('-').map(Number);
@@ -504,7 +534,7 @@
         profile: {
           name: '나의 프로필',
           bio: '오늘도 차근차근 성장하는 하루',
-          avatar: '' // base64 image dataURL
+          avatar: ''
         },
         shareSettings: {
           shareAll: false,
@@ -514,7 +544,7 @@
           [ymKey]: `<div><b>이번 달 핵심 목표</b></div><ul><li>매일 아침 루틴 꾸준히 지키기</li><li>주 3회 이상 운동하기</li><li>월간 독서 2권 완료</li></ul>`
         },
         timetables: {
-          activePresetId: 'preset_default',
+          activeGroup: 'weekday', // 'weekday' (Mon-Fri) | 'weekend' (Sat-Sun)
           viewMode: 'week',
           selectedDay: 0,
           startHour: 6,
@@ -522,7 +552,7 @@
           presets: [
             {
               id: 'preset_default',
-              name: '평일 기본',
+              name: '기본 시간표',
               events: [
                 { id: 'tt_1', title: '기상 및 아침 루틴', location: '집', memo: '물 마시기, 스트레칭', days: [0,1,2,3,4], start: '07:00', end: '08:00', color: '#38BDF8' },
                 { id: 'tt_2', title: '집중 공부 / 업무', location: '도서관 3층', memo: '핵심 과제 처리', days: [0,1,2,3,4], start: '09:30', end: '12:00', color: '#818CF8' },
@@ -562,13 +592,12 @@
     }
 
     let ownState = loadState();
-    let friendViewData = null; // When non-null, app renders friend's shared snapshot in read-only mode
+    let friendViewData = null;
 
     function isFriendMode() {
       return friendViewData !== null;
     }
 
-    // Active data source (either ownState or friendViewData)
     function getViewState() {
       return friendViewData ? friendViewData.data : ownState;
     }
@@ -582,6 +611,7 @@
         return {
           ...def,
           ...parsed,
+          timetables: { ...def.timetables, ...(parsed.timetables || {}) },
           profile: { ...def.profile, ...(parsed.profile || {}) },
           shareSettings: {
             ...def.shareSettings,
@@ -664,7 +694,6 @@
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
-          // Resize to max 180x180 to keep localStorage lightweight
           const canvas = document.createElement('canvas');
           const size = 180;
           canvas.width = size;
@@ -702,7 +731,6 @@
       const ss = ownState.shareSettings;
       openModal('공유 설정 및 친구 기록 보기', `
         <div class="space-y-4">
-          <!-- Section 1: My Share Settings -->
           <div class="bg-[#0A0A0C] border border-[#26262C] rounded-2xl p-3.5 space-y-3">
             <div class="text-xs font-bold text-white">1. 내 정보 공개 범위 설정</div>
             <label class="flex items-center justify-between cursor-pointer">
@@ -728,7 +756,6 @@
             </button>
           </div>
 
-          <!-- Section 2: Load Friend's Share Code -->
           <div class="bg-[#0A0A0C] border border-[#26262C] rounded-2xl p-3.5 space-y-2.5">
             <div class="text-xs font-bold text-white">2. 친구 공유 코드 불러오기</div>
             <textarea id="friend-code-input" rows="3" placeholder="친구에게 받은 공유 코드를 여기에 붙여넣으세요..." class="w-full bg-[#16161A] border border-[#26262C] rounded-xl p-2.5 text-xs text-zinc-200 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
@@ -946,7 +973,7 @@
     }
 
     /* =========================================================================
-       TAB 1: 월간 목표 메모장
+       TAB 1: 월간 목표 메모장 (Exact pt Font Size + Custom BG Picker)
     ========================================================================= */
     const nowInit = new Date();
     let memoYear = nowInit.getFullYear();
@@ -997,6 +1024,22 @@
       scheduleMemoSave();
     }
 
+    // Apply exact pt size to selected text in contenteditable
+    function applyMemoFontSizePt(pt) {
+      if (isFriendMode()) return;
+      const editor = document.getElementById('memo-editor');
+      editor.focus();
+      document.execCommand('fontSize', false, '7');
+      const fonts = editor.querySelectorAll('font[size="7"]');
+      fonts.forEach(f => {
+        const span = document.createElement('span');
+        span.style.fontSize = `${pt}pt`;
+        span.innerHTML = f.innerHTML;
+        f.parentNode.replaceChild(span, f);
+      });
+      scheduleMemoSave();
+    }
+
     function scheduleMemoSave() {
       if (isFriendMode()) return;
       const badge = document.getElementById('memo-save-status');
@@ -1012,11 +1055,11 @@
     document.getElementById('memo-editor').addEventListener('input', scheduleMemoSave);
 
     /* =========================================================================
-       TAB 2: 하루 일과 시간표 (No red line, Detail popup first, Location separated)
+       TAB 2: 하루 일과 시간표 (Weekday / Weekend split, Wider readable blocks)
     ========================================================================= */
     function getActivePreset() {
       const tt = getViewState().timetables;
-      return tt.presets.find(p => p.id === tt.activePresetId) || tt.presets[0];
+      return tt.presets[0];
     }
 
     function timeToMinutes(t) {
@@ -1029,11 +1072,9 @@
       const preset = getActivePreset();
       const readOnly = isFriendMode();
 
-      document.getElementById('tt-manage-btn').classList.toggle('hidden', readOnly);
       document.getElementById('tt-add-btn').classList.toggle('hidden', readOnly);
-
-      const pSel = document.getElementById('tt-preset-select');
-      pSel.innerHTML = tt.presets.map(p => `<option value="${p.id}" ${p.id === preset.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+      const activeGroup = tt.activeGroup || 'weekday';
+      document.getElementById('tt-group-select').value = activeGroup;
 
       document.getElementById('tt-view-week').className = `px-2.5 py-1 rounded-lg font-medium transition ${tt.viewMode === 'week' ? 'bg-indigo-600 text-white' : 'text-zinc-400'}`;
       document.getElementById('tt-view-day').className = `px-2.5 py-1 rounded-lg font-medium transition ${tt.viewMode === 'day' ? 'bg-indigo-600 text-white' : 'text-zinc-400'}`;
@@ -1057,24 +1098,28 @@
         dayPills.classList.remove('flex');
       }
 
-      const visibleDays = tt.viewMode === 'week' ? [0,1,2,3,4,5,6] : [tt.selectedDay];
+      // Split columns: Weekday (Mon-Fri = 5 cols) vs Weekend (Sat-Sun = 2 cols)
+      const visibleDays = tt.viewMode === 'week'
+        ? (activeGroup === 'weekend' ? [5, 6] : [0, 1, 2, 3, 4])
+        : [tt.selectedDay];
+
       const headerEl = document.getElementById('tt-grid-header');
-      headerEl.style.gridTemplateColumns = `42px repeat(${visibleDays.length}, minmax(0, 1fr))`;
-      headerEl.innerHTML = `<div class="text-[#8E8E98]">시간</div>` + visibleDays.map(d => `
+      headerEl.style.gridTemplateColumns = `32px repeat(${visibleDays.length}, minmax(0, 1fr))`;
+      headerEl.innerHTML = `<div class="text-[#8E8E98] text-[10px]">시</div>` + visibleDays.map(d => `
         <div class="${d === 5 ? 'text-[#60A5FA]' : d === 6 ? 'text-[#F87171]' : 'text-zinc-200'}">${DAYS_KO[d]}</div>
       `).join('');
 
-      const hourHeight = 46;
+      const hourHeight = 48;
       const totalHours = Math.max(1, tt.endHour - tt.startHour);
       const totalHeight = totalHours * hourHeight;
 
       const bodyEl = document.getElementById('tt-grid-body');
-      let gridHtml = `<div class="relative grid" style="grid-template-columns: 42px repeat(${visibleDays.length}, minmax(0, 1fr)); height: ${totalHeight}px;">`;
+      let gridHtml = `<div class="relative grid" style="grid-template-columns: 32px repeat(${visibleDays.length}, minmax(0, 1fr)); height: ${totalHeight}px;">`;
 
       gridHtml += `<div class="relative border-r border-[#26262C] bg-[#121216]">`;
       for (let h = tt.startHour; h < tt.endHour; h++) {
         const top = (h - tt.startHour) * hourHeight;
-        gridHtml += `<div class="absolute w-full text-right pr-1.5 text-[10px] text-[#8E8E98]" style="top:${top + 2}px">${String(h).padStart(2,'0')}</div>`;
+        gridHtml += `<div class="absolute w-full text-right pr-1 text-[9.5px] text-[#8E8E98]" style="top:${top + 2}px">${String(h).padStart(2,'0')}</div>`;
       }
       gridHtml += `</div>`;
 
@@ -1088,7 +1133,6 @@
           gridHtml += `<div ${clickAttr} class="absolute w-full border-b border-[#26262C]/50 ${readOnly ? '' : 'hover:bg-white/[0.03] cursor-pointer'}" style="top:${top}px; height:${hourHeight}px;"></div>`;
         }
 
-        // Render events: ONLY Title & Location shown on the block
         const dayEvents = preset.events.filter(ev => ev.days.includes(dayIdx));
         dayEvents.forEach(ev => {
           const sMin = timeToMinutes(ev.start);
@@ -1100,15 +1144,15 @@
           const clampedS = Math.max(sMin, minStart);
           const clampedE = Math.min(eMin, maxEnd);
           const top = ((clampedS - minStart) / 60) * hourHeight;
-          const height = Math.max(20, ((clampedE - clampedS) / 60) * hourHeight - 2);
+          const height = Math.max(22, ((clampedE - clampedS) / 60) * hourHeight - 2);
           const loc = ev.location || '';
 
           gridHtml += `
             <div onclick="event.stopPropagation(); openTimetableDetailModal('${ev.id}')"
-              class="absolute left-0.5 right-0.5 rounded-lg px-1.5 py-1 overflow-hidden cursor-pointer shadow-sm border border-white/10 hover:brightness-110 transition"
+              class="absolute left-[2px] right-[2px] rounded-lg px-1.5 py-1 overflow-hidden cursor-pointer shadow-sm border border-white/10 hover:brightness-110 transition flex flex-col justify-start"
               style="top:${top + 1}px; height:${height}px; background-color:${ev.color}33; border-left: 3px solid ${ev.color};">
-              <div class="text-[11px] font-bold text-white leading-tight truncate">${escapeHtml(ev.title)}</div>
-              ${height > 28 && loc ? `<div class="text-[9.5px] text-zinc-200/85 truncate mt-0.5">${escapeHtml(loc)}</div>` : ''}
+              <div class="text-[10px] font-bold text-white leading-[1.2] break-words line-clamp-2">${escapeHtml(ev.title)}</div>
+              ${height > 30 && loc ? `<div class="text-[8.5px] text-zinc-200/85 truncate mt-0.5">${escapeHtml(loc)}</div>` : ''}
             </div>
           `;
         });
@@ -1120,7 +1164,35 @@
       bodyEl.innerHTML = gridHtml;
     }
 
-    // NEW: Detail View Modal before Edit Modal
+    function switchTimetableGroup(group) {
+      getViewState().timetables.activeGroup = group;
+      saveState();
+      renderTimetableTab();
+    }
+
+    function setTimetableView(mode) {
+      getViewState().timetables.viewMode = mode;
+      saveState();
+      renderTimetableTab();
+    }
+
+    function selectTimetableDay(d) {
+      getViewState().timetables.selectedDay = d;
+      saveState();
+      renderTimetableTab();
+    }
+
+    function updateTimetableHours() {
+      const s = Number(document.getElementById('tt-start-hour').value);
+      const e = Number(document.getElementById('tt-end-hour').value);
+      if (s < e) {
+        getViewState().timetables.startHour = s;
+        getViewState().timetables.endHour = e;
+        saveState();
+        renderTimetableTab();
+      }
+    }
+
     function openTimetableDetailModal(evId) {
       const preset = getActivePreset();
       const ev = preset.events.find(x => x.id === evId);
@@ -1162,88 +1234,6 @@
           ` : ''}
         </div>
       `);
-    }
-
-    function switchTimetablePreset(id) {
-      getViewState().timetables.activePresetId = id;
-      saveState();
-      renderTimetableTab();
-    }
-
-    function setTimetableView(mode) {
-      getViewState().timetables.viewMode = mode;
-      saveState();
-      renderTimetableTab();
-    }
-
-    function selectTimetableDay(d) {
-      getViewState().timetables.selectedDay = d;
-      saveState();
-      renderTimetableTab();
-    }
-
-    function updateTimetableHours() {
-      const s = Number(document.getElementById('tt-start-hour').value);
-      const e = Number(document.getElementById('tt-end-hour').value);
-      if (s < e) {
-        getViewState().timetables.startHour = s;
-        getViewState().timetables.endHour = e;
-        saveState();
-        renderTimetableTab();
-      }
-    }
-
-    function openPresetModal() {
-      if (isFriendMode()) return;
-      const presets = ownState.timetables.presets;
-      const listHtml = presets.map(p => `
-        <div class="flex items-center justify-between gap-2 bg-[#0A0A0C] border border-[#26262C] rounded-xl p-2.5">
-          <input type="text" value="${escapeHtml(p.name)}" onchange="renamePreset('${p.id}', this.value)" class="flex-1 bg-transparent text-sm text-white focus:outline-none" />
-          ${presets.length > 1 ? `<button onclick="deletePreset('${p.id}')" class="text-xs text-red-400 hover:text-red-300 px-2 py-1">삭제</button>` : '<span class="text-[11px] text-zinc-500">기본</span>'}
-        </div>
-      `).join('');
-
-      openModal('시간표 프리셋 관리', `
-        <div class="space-y-2.5">
-          ${listHtml}
-          <div class="flex gap-2 pt-2 border-t border-[#26262C]">
-            <input id="new-preset-name" type="text" placeholder="새 시간표 이름 (예: 방학, 시험기간)" class="flex-1 bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
-            <button onclick="addPreset()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">추가</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function addPreset() {
-      const inp = document.getElementById('new-preset-name');
-      const name = inp.value.trim();
-      if (!name) return;
-      const newId = 'preset_' + Date.now();
-      ownState.timetables.presets.push({ id: newId, name, events: [] });
-      ownState.timetables.activePresetId = newId;
-      saveState();
-      openPresetModal();
-      renderTimetableTab();
-    }
-
-    function renamePreset(id, name) {
-      const p = ownState.timetables.presets.find(x => x.id === id);
-      if (p && name.trim()) {
-        p.name = name.trim();
-        saveState();
-        renderTimetableTab();
-      }
-    }
-
-    function deletePreset(id) {
-      if (ownState.timetables.presets.length <= 1) return;
-      ownState.timetables.presets = ownState.timetables.presets.filter(x => x.id !== id);
-      if (ownState.timetables.activePresetId === id) {
-        ownState.timetables.activePresetId = ownState.timetables.presets[0].id;
-      }
-      saveState();
-      openPresetModal();
-      renderTimetableTab();
     }
 
     function openTimetableEventModal(evId = null, defaultDay = 0, defaultStart = '09:00', defaultEnd = '10:00') {
@@ -1324,14 +1314,6 @@
       if (timeToMinutes(start) >= timeToMinutes(end)) { warn.textContent = '종료 시간은 시작 시간보다 늦어야 합니다.'; warn.classList.remove('hidden'); return; }
 
       const preset = getActivePreset();
-      const sM = timeToMinutes(start), eM = timeToMinutes(end);
-      const hasOverlap = preset.events.some(other => {
-        if (other.id === evId) return false;
-        const shareDay = other.days.some(d => days.includes(d));
-        if (!shareDay) return false;
-        return sM < timeToMinutes(other.end) && eM > timeToMinutes(other.start);
-      });
-
       if (evId) {
         const idx = preset.events.findIndex(x => x.id === evId);
         if (idx >= 0) preset.events[idx] = { id: evId, title, location, memo, days, start, end, color };
@@ -1341,7 +1323,7 @@
       saveState();
       closeModal();
       renderTimetableTab();
-      showToast(hasOverlap ? '저장되었습니다 (겹치는 시간이 있습니다).' : '시간표에 저장되었습니다.');
+      showToast('시간표에 저장되었습니다.');
     }
 
     function deleteTimetableEvent(evId) {
@@ -1355,7 +1337,11 @@
     }
 
     /* =========================================================================
-       TAB 3: 모던 캘린더 & 카테고리별 할 일 (Gold border on completion + Dropdown)
+       TAB 3: 모던 캘린더 & 카테고리별 할 일
+       - 4 events visible, stacked top-down
+       - Time picker UI matching user screenshot
+       - Reset single date with confirmation
+       - Glowing gold completion border + star badge
     ========================================================================= */
     let calYear = nowInit.getFullYear();
     let calMonth = nowInit.getMonth() + 1;
@@ -1405,6 +1391,7 @@
       const readOnly = isFriendMode();
       document.getElementById('cal-month-label').textContent = `${calYear}년 ${calMonth}월`;
       document.getElementById('cal-add-event-btn').classList.toggle('hidden', readOnly);
+      document.getElementById('cal-reset-day-btn').classList.toggle('hidden', readOnly);
       document.getElementById('cal-cat-manage-btn').classList.toggle('hidden', readOnly);
 
       const firstDay = new Date(calYear, calMonth - 1, 1);
@@ -1416,7 +1403,7 @@
       let html = '';
 
       for (let i = 0; i < startPad; i++) {
-        html += `<div class="min-h-[64px] rounded-xl bg-transparent"></div>`;
+        html += `<div class="min-h-[82px] rounded-xl bg-transparent"></div>`;
       }
 
       const todayStr = getTodayStr();
@@ -1433,7 +1420,7 @@
         const allTodosDone = totalTodos > 0 && doneTodos === totalTodos;
 
         const dayEvents = getEventsForDate(dStr);
-        const visibleEvents = dayEvents.slice(0, 2);
+        const visibleEvents = dayEvents.slice(0, 4); // Up to 4 events visible
         const extraCount = dayEvents.length - visibleEvents.length;
 
         const numColor = isSelected
@@ -1442,26 +1429,28 @@
             ? 'bg-indigo-600 text-white font-bold'
             : weekday === 5 ? 'text-[#60A5FA]' : weekday === 6 ? 'text-[#F87171]' : 'text-zinc-200';
 
-        // Thin gold border when all category todos on that date are completed
-        const cellBorder = allTodosDone
-          ? 'border border-[#EAB308]/85 shadow-[0_0_8px_rgba(234,179,8,0.18)]'
+        const cellClass = allTodosDone
+          ? 'gold-complete-cell'
           : isSelected
-            ? 'border border-white/25'
-            : 'border border-[#1E1E24]';
+            ? 'border border-white/30 bg-[#1D1D26]'
+            : 'border border-[#1E1E24] bg-[#16161B]/60 hover:bg-[#1B1B22]';
 
+        // justify-start ensures events stack from TOP down right under the date number
         html += `
-          <div onclick="selectCalDate('${dStr}')" class="min-h-[66px] p-1 rounded-xl flex flex-col justify-between cursor-pointer transition ${cellBorder} ${isSelected ? 'bg-[#1D1D26]' : 'bg-[#16161B]/60 hover:bg-[#1B1B22]'}">
-            <div class="flex items-center justify-between w-full px-0.5">
-              <div class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${numColor}">${d}</div>
-              ${totalTodos > 0 && !allTodosDone ? `<span class="text-[9px] font-semibold text-zinc-400">${totalTodos - doneTodos}</span>` : ''}
+          <div onclick="selectCalDate('${dStr}')" class="min-h-[82px] p-1 rounded-xl flex flex-col justify-start cursor-pointer transition ${cellClass}">
+            <div class="flex items-center justify-between w-full px-0.5 mb-1">
+              <div class="w-[18px] h-[18px] rounded-full flex items-center justify-center text-[10px] ${numColor}">${d}</div>
+              ${allTodosDone
+                ? `<span class="text-[10px] leading-none text-amber-300 drop-shadow">✦</span>`
+                : (totalTodos > 0 ? `<span class="text-[8.5px] font-semibold text-zinc-400">${totalTodos - doneTodos}</span>` : '')}
             </div>
-            <div class="w-full space-y-0.5 mt-1">
+            <div class="w-full space-y-[2px]">
               ${visibleEvents.map(ev => `
-                <div class="w-full text-[9px] leading-tight truncate px-1 py-[1.5px] rounded-[4px] text-zinc-100" style="background-color:${ev.color}30; border-left:2px solid ${ev.color}">
+                <div class="w-full text-[8px] leading-[1.2] truncate px-1 py-[1px] rounded-[3px] text-zinc-100" style="background-color:${ev.color}32; border-left:2px solid ${ev.color}">
                   ${escapeHtml(ev.title)}
                 </div>
               `).join('')}
-              ${extraCount > 0 ? `<div class="text-[8px] text-[#8E8E98] text-center">+${extraCount}</div>` : ''}
+              ${extraCount > 0 ? `<div class="text-[7.5px] leading-none text-[#8E8E98] text-center pt-0.5">+${extraCount}</div>` : ''}
             </div>
           </div>
         `;
@@ -1491,6 +1480,36 @@
       renderCalendarTab();
     }
 
+    // Reset all events & todos for the selected date with confirmation
+    function openResetDayModal() {
+      if (isFriendMode()) return;
+      const [y, m, d] = calSelectedDate.split('-').map(Number);
+      const wd = getKoreanWeekday(calSelectedDate);
+      openModal('날짜 기록 초기화', `
+        <div class="space-y-4">
+          <div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 space-y-1.5">
+            <div class="text-sm font-bold text-red-300">${y}년 ${m}월 ${d}일 (${wd}) 기록을 모두 삭제할까요?</div>
+            <p class="text-xs text-zinc-300 leading-relaxed">
+              이 날짜에 등록된 <b>모든 일정</b>과 <b>카테고리별 할 일</b>이 한 번에 삭제됩니다. 삭제된 기록은 되돌릴 수 없습니다.
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-[#26262C] hover:bg-[#32323A] text-zinc-200 text-sm font-semibold transition">취소</button>
+            <button onclick="confirmResetSelectedDay()" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition">모두 삭제</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmResetSelectedDay() {
+      ownState.calendar.events = ownState.calendar.events.filter(ev => ev.date !== calSelectedDate);
+      ownState.calendar.todos = ownState.calendar.todos.filter(t => t.date !== calSelectedDate);
+      saveState();
+      closeModal();
+      renderCalendarTab();
+      showToast('선택한 날짜의 일정과 할 일이 초기화되었습니다.');
+    }
+
     function renderCalSelectedDetail() {
       const cal = getViewState().calendar;
       const readOnly = isFriendMode();
@@ -1505,8 +1524,10 @@
       } else {
         evContainer.innerHTML = events.map(ev => `
           <div ${readOnly ? '' : `onclick="openCalEventModal('${ev.id}')"`} class="flex items-center gap-3 bg-[#16161A] ${readOnly ? '' : 'hover:bg-[#1E1E24] cursor-pointer'} border border-[#26262C] rounded-xl px-3.5 py-3 transition">
-            <div class="text-xs font-medium text-[#8E8E98] min-w-[54px]">${ev.allDay ? '하루종일' : `${ev.start}`}</div>
-            <div class="w-1 h-6 rounded-full" style="background-color:${ev.color}"></div>
+            <div class="text-[11px] font-medium text-[#8E8E98] min-w-[66px]">
+              ${ev.allDay ? '하루종일' : `${ev.start}${ev.end ? `<br><span class="text-[10px] text-zinc-500">~${ev.end}</span>` : ''}`}
+            </div>
+            <div class="w-1 h-7 rounded-full shrink-0" style="background-color:${ev.color}"></div>
             <div class="flex-1 min-w-0">
               <div class="text-sm font-semibold text-white truncate">${escapeHtml(ev.title)} ${ev.repeatMonthly ? '<span class="text-[10px] font-normal text-indigo-400 ml-1">매월</span>' : ''}</div>
               ${ev.memo ? `<div class="text-xs text-[#8E8E98] truncate">${escapeHtml(ev.memo)}</div>` : ''}
@@ -1595,52 +1616,77 @@
       renderCalendarTab();
     }
 
+    // Calendar Event Modal redesigned to match the reference screenshot
+    let calModalAllDay = false;
     function openCalEventModal(evId = null) {
       if (isFriendMode()) return;
       const ev = evId ? ownState.calendar.events.find(x => x.id === evId) : null;
       const color = ev ? ev.color : COLOR_PALETTE[2];
-      const allDay = ev ? ev.allDay : true;
+      calModalAllDay = ev ? ev.allDay : false;
+      const startVal = ev && ev.start ? ev.start : '18:00';
+      const endVal = ev && ev.end ? ev.end : '19:00';
+
+      const targetDate = ev ? ev.date : calSelectedDate;
+      const [, m, d] = targetDate.split('-').map(Number);
+      const wd = getKoreanWeekday(targetDate);
+      const dateShort = `${m}월 ${d}일 (${wd})`;
 
       openModal(ev ? '일정 수정' : '새 일정 추가', `
-        <div class="space-y-3">
-          <div>
-            <label class="block text-xs text-[#8E8E98] mb-1">일정 제목</label>
-            <input id="cal-ev-title" type="text" value="${ev ? escapeHtml(ev.title) : ''}" placeholder="예: 주택청약 자동이체, 친구 약속" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        <div class="space-y-4">
+          <!-- Title Input with Color Accent Bar (Screenshot Style) -->
+          <div class="flex items-center gap-2.5 border-b border-[#26262C] pb-3">
+            <div id="cal-ev-color-bar" class="w-1 h-7 rounded-full shrink-0" style="background-color:${color}"></div>
+            <input id="cal-ev-title" type="text" value="${ev ? escapeHtml(ev.title) : ''}" placeholder="제목" class="w-full bg-transparent text-xl font-bold text-white placeholder-[#555562] focus:outline-none" />
           </div>
-          <div class="flex items-center justify-between bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2">
-            <span class="text-sm text-zinc-200">하루종일</span>
-            <input id="cal-ev-allday" type="checkbox" ${allDay ? 'checked' : ''} onchange="document.getElementById('cal-ev-times').classList.toggle('hidden', this.checked)" class="w-4 h-4 accent-indigo-500" />
-          </div>
-          <div id="cal-ev-times" class="grid grid-cols-2 gap-2 ${allDay ? 'hidden' : ''}">
-            <div>
-              <label class="block text-xs text-[#8E8E98] mb-1">시작 시간</label>
-              <input id="cal-ev-start" type="time" value="${ev && ev.start ? ev.start : '09:00'}" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white" />
+
+          <!-- Time Row (Screenshot Style: Start > End + All-day pill button) -->
+          <div class="flex items-center justify-between gap-2 bg-[#0A0A0C] border border-[#26262C] rounded-2xl p-3">
+            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+              <svg class="w-5 h-5 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <div id="cal-ev-times" class="flex items-center gap-2 flex-1 ${calModalAllDay ? 'opacity-35 pointer-events-none' : ''}">
+                <div class="flex flex-col">
+                  <span class="text-[10px] text-zinc-400">${dateShort}</span>
+                  <input id="cal-ev-start" type="time" value="${startVal}" class="bg-transparent text-sm font-bold text-white focus:outline-none w-[92px]" />
+                </div>
+                <span class="text-zinc-500 font-bold text-sm">›</span>
+                <div class="flex flex-col">
+                  <span class="text-[10px] text-zinc-400">${dateShort}</span>
+                  <input id="cal-ev-end" type="time" value="${endVal}" class="bg-transparent text-sm font-bold text-white focus:outline-none w-[92px]" />
+                </div>
+              </div>
             </div>
-            <div>
-              <label class="block text-xs text-[#8E8E98] mb-1">종료 시간</label>
-              <input id="cal-ev-end" type="time" value="${ev && ev.end ? ev.end : '10:00'}" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white" />
-            </div>
+            <button id="cal-ev-allday-btn" type="button" onclick="toggleCalModalAllDay()" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 ${calModalAllDay ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-transparent border-[#3A3A44] text-zinc-400 hover:text-white'}">
+              하루종일
+            </button>
           </div>
-          <div class="flex items-center justify-between bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2">
-            <span class="text-sm text-zinc-200">매월 같은 날짜 반복</span>
+
+          <!-- Repeat Row -->
+          <label class="flex items-center justify-between bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2.5 cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span class="text-xs text-zinc-200">매월 같은 날짜 반복</span>
+            </div>
             <input id="cal-ev-repeat" type="checkbox" ${ev && ev.repeatMonthly ? 'checked' : ''} class="w-4 h-4 accent-indigo-500" />
-          </div>
+          </label>
+
+          <!-- Memo -->
           <div>
-            <label class="block text-xs text-[#8E8E98] mb-1">메모</label>
-            <input id="cal-ev-memo" type="text" value="${ev ? escapeHtml(ev.memo) : ''}" placeholder="선택 사항" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none" />
+            <input id="cal-ev-memo" type="text" value="${ev ? escapeHtml(ev.memo) : ''}" placeholder="메모 (선택 사항)" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
+
+          <!-- Color Palette -->
           <div>
-            <label class="block text-xs text-[#8E8E98] mb-1.5">색상</label>
             <div class="flex flex-wrap gap-2">
               ${COLOR_PALETTE.map(c => `
                 <label class="cursor-pointer">
-                  <input type="radio" name="cal-ev-color" value="${c}" class="hidden peer" ${c === color ? 'checked' : ''} />
-                  <div class="w-7 h-7 rounded-full border-2 border-transparent peer-checked:border-white peer-checked:scale-110 transition" style="background-color:${c}"></div>
+                  <input type="radio" name="cal-ev-color" value="${c}" onchange="document.getElementById('cal-ev-color-bar').style.backgroundColor='${c}'" class="hidden peer" ${c === color ? 'checked' : ''} />
+                  <div class="w-6 h-6 rounded-full border-2 border-transparent peer-checked:border-white peer-checked:scale-110 transition" style="background-color:${c}"></div>
                 </label>
               `).join('')}
             </div>
           </div>
-          <div class="flex gap-2 pt-2">
+
+          <div class="flex gap-2 pt-1">
             ${ev ? `<button onclick="deleteCalEvent('${ev.id}')" class="px-4 py-2.5 rounded-xl bg-red-500/15 text-red-400 text-sm font-semibold">삭제</button>` : ''}
             <button onclick="saveCalEvent('${ev ? ev.id : ''}')" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">저장하기</button>
           </div>
@@ -1648,10 +1694,19 @@
       `);
     }
 
+    function toggleCalModalAllDay() {
+      calModalAllDay = !calModalAllDay;
+      const btn = document.getElementById('cal-ev-allday-btn');
+      const times = document.getElementById('cal-ev-times');
+      btn.className = `px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 ${calModalAllDay ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-transparent border-[#3A3A44] text-zinc-400 hover:text-white'}`;
+      times.classList.toggle('opacity-35', calModalAllDay);
+      times.classList.toggle('pointer-events-none', calModalAllDay);
+    }
+
     function saveCalEvent(evId) {
       const title = document.getElementById('cal-ev-title').value.trim();
       if (!title) { showToast('일정 제목을 입력해 주세요.'); return; }
-      const allDay = document.getElementById('cal-ev-allday').checked;
+      const allDay = calModalAllDay;
       const start = allDay ? '' : document.getElementById('cal-ev-start').value;
       const end = allDay ? '' : document.getElementById('cal-ev-end').value;
       const repeatMonthly = document.getElementById('cal-ev-repeat').checked;
@@ -1733,9 +1788,8 @@
     }
 
     /* =========================================================================
-       TAB 4: 습관 & 루틴 트래커
+       TAB 4: 습관 & 루틴 트래커 (Always Today, No Top Date Bar, 40 Icons)
     ========================================================================= */
-    let habitSelectedDate = getTodayStr();
     let habitShowMonthly = false;
 
     function getHabitStreak(habitId, upToDateStr) {
@@ -1768,15 +1822,13 @@
     function renderHabitsTab() {
       const hb = getViewState().habits;
       const readOnly = isFriendMode();
+      const todayStr = getTodayStr();
       document.getElementById('habit-add-btn').classList.toggle('hidden', readOnly);
 
-      const [y, m, d] = habitSelectedDate.split('-').map(Number);
-      const wd = getKoreanWeekday(habitSelectedDate);
-      document.getElementById('habit-date-label').textContent = `${y}년 ${m}월 ${d}일 (${wd})`;
-
-      const selDayIdx = getMondayIndex(parseDateStr(habitSelectedDate));
+      const [y, m] = todayStr.split('-').map(Number);
+      const selDayIdx = getMondayIndex(parseDateStr(todayStr));
       const activeToday = hb.items.filter(h => h.days.includes(selDayIdx));
-      const logsToday = hb.logs[habitSelectedDate] || [];
+      const logsToday = hb.logs[todayStr] || [];
       const doneCount = activeToday.filter(h => logsToday.includes(h.id)).length;
       const pct = activeToday.length === 0 ? 0 : Math.round((doneCount / activeToday.length) * 100);
 
@@ -1800,11 +1852,11 @@
       monthlyEl.classList.add('hidden');
 
       if (hb.items.length === 0) {
-        dailyEl.innerHTML = `<div class="text-center py-10 text-sm text-[#8E8E98]">등록된 루틴이 없습니다.</div>`;
+        dailyEl.innerHTML = `<div class="text-center py-10 text-sm text-[#8E8E98]">등록된 루틴이 없습니다. '+ 루틴 추가'를 눌러 시작해 보세요!</div>`;
         return;
       }
 
-      const baseDate = parseDateStr(habitSelectedDate);
+      const baseDate = parseDateStr(todayStr);
       const monOffset = getMondayIndex(baseDate);
       const weekDates = [];
       for (let i = 0; i < 7; i++) {
@@ -1825,7 +1877,7 @@
           ${items.map(h => {
             const isActiveDay = h.days.includes(selDayIdx);
             const isDone = logsToday.includes(h.id);
-            const streak = getHabitStreak(h.id, habitSelectedDate);
+            const streak = getHabitStreak(h.id, todayStr);
 
             return `
               <div class="bg-[#16161A] border border-[#26262C] rounded-2xl p-3.5 space-y-3 ${!isActiveDay ? 'opacity-50' : ''}">
@@ -1852,7 +1904,7 @@
                 <div class="grid grid-cols-7 gap-1 pt-2 border-t border-[#26262C]/70">
                   ${weekDates.map((wDate, idx) => {
                     const checked = (hb.logs[wDate] || []).includes(h.id);
-                    const isSel = wDate === habitSelectedDate;
+                    const isSel = wDate === todayStr;
                     return `
                       <div class="flex flex-col items-center gap-1">
                         <span class="text-[9px] ${isSel ? 'text-white font-bold' : 'text-[#8E8E98]'}">${DAYS_KO[idx]}</span>
@@ -1908,24 +1960,13 @@
 
     function toggleHabitDone(habitId) {
       if (isFriendMode()) return;
-      if (!ownState.habits.logs[habitSelectedDate]) ownState.habits.logs[habitSelectedDate] = [];
-      const arr = ownState.habits.logs[habitSelectedDate];
+      const todayStr = getTodayStr();
+      if (!ownState.habits.logs[todayStr]) ownState.habits.logs[todayStr] = [];
+      const arr = ownState.habits.logs[todayStr];
       const idx = arr.indexOf(habitId);
       if (idx >= 0) arr.splice(idx, 1);
       else arr.push(habitId);
       saveState();
-      renderHabitsTab();
-    }
-
-    function shiftHabitDate(delta) {
-      const dt = parseDateStr(habitSelectedDate);
-      dt.setDate(dt.getDate() + delta);
-      habitSelectedDate = formatDateStr(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
-      renderHabitsTab();
-    }
-
-    function goHabitToday() {
-      habitSelectedDate = getTodayStr();
       renderHabitsTab();
     }
 
@@ -1949,12 +1990,12 @@
             <input id="hb-name" type="text" value="${h ? escapeHtml(h.name) : ''}" placeholder="예: 영양제 챙겨 먹기, 1만보 걷기" class="w-full bg-[#0A0A0C] border border-[#26262C] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
           </div>
           <div>
-            <label class="block text-xs text-[#8E8E98] mb-1.5">아이콘</label>
-            <div class="flex flex-wrap gap-1.5">
+            <label class="block text-xs text-[#8E8E98] mb-1.5">아이콘 (${HABIT_EMOJIS.length}종)</label>
+            <div class="grid grid-cols-8 gap-1.5 max-h-[140px] overflow-y-auto p-1 bg-[#0A0A0C] border border-[#26262C] rounded-xl">
               ${HABIT_EMOJIS.map(e => `
                 <label class="cursor-pointer">
                   <input type="radio" name="hb-emoji" value="${e}" class="hidden peer" ${e === emoji ? 'checked' : ''} />
-                  <div class="w-8 h-8 rounded-lg bg-[#0A0A0C] border border-[#26262C] flex items-center justify-center text-base peer-checked:border-indigo-500 peer-checked:bg-indigo-500/20">${e}</div>
+                  <div class="w-8 h-8 rounded-lg bg-[#16161A] border border-transparent flex items-center justify-center text-base peer-checked:border-indigo-500 peer-checked:bg-indigo-500/25 transition">${e}</div>
                 </label>
               `).join('')}
             </div>
@@ -2038,8 +2079,9 @@
         calYear = y;
         calMonth = m;
         calSelectedDate = currentToday;
-        habitSelectedDate = currentToday;
-        getViewState().timetables.selectedDay = getMondayIndex(new Date());
+        const todayIdx = getMondayIndex(new Date());
+        getViewState().timetables.selectedDay = todayIdx;
+        getViewState().timetables.activeGroup = todayIdx >= 5 ? 'weekend' : 'weekday';
         switchTab(ownState.activeTab);
         showToast('새로운 하루가 시작되어 오늘 날짜로 이동했습니다.');
       }
@@ -2058,7 +2100,11 @@
       initMemoSelectors();
       initCalJumpSelectors();
       renderProfileBar();
-      ownState.timetables.selectedDay = getMondayIndex(new Date());
+      const todayIdx = getMondayIndex(new Date());
+      ownState.timetables.selectedDay = todayIdx;
+      if (!ownState.timetables.activeGroup) {
+        ownState.timetables.activeGroup = todayIdx >= 5 ? 'weekend' : 'weekday';
+      }
       switchTab(ownState.activeTab || 'calendar');
     });
   </script>
