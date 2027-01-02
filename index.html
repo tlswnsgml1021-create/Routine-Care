@@ -26,6 +26,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1918,6 +1919,17 @@
             <svg class="w-4 h-4 t-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
 
+<button onclick="openPushSettingsModal()" class="w-full t-card t-card-hover border rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl t-sub border flex items-center justify-center text-base shrink-0">🔔</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold t-text">푸시 알림 설정</div>
+                <div class="text-[11px] t-muted truncate">시간표 · 아침 브리핑 · 밤 리마인더 · 형식 조절</div>
+              </div>
+            </div>
+            <span class="t-muted text-sm shrink-0">›</span>
+          </button>
+          
           <button onclick="openSettingsDataInfo()" class="w-full flex items-center justify-between p-3.5 rounded-2xl t-input t-card-hover border transition text-left">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-xl t-sub border flex items-center justify-center text-lg">💾</div>
@@ -1972,6 +1984,383 @@
       `);
     }
 
+    // ================= PUSH NOTIFICATION SETTINGS =================
+    const PUSH_VAPID_KEY = 'BGrtW9ooPq0B8k6_hp5uDCwUn6pl9XOt06ywcs7vB7XEpPSM2SktQcBQbkUKjSup5cUOy5w_4wKfKO4Acz1b8vY';
+    const WORKER_HUB_URL = 'https://daylog-hub.tlswnsgml1021.workers.dev';
+
+    const DEFAULT_PUSH_SETTINGS = {
+      timetableEnabled: true,
+      timetableBeforeMin: 10,
+      includeCalendarTimeEvents: true,
+      morningEnabled: true,
+      morningTime: '08:00',
+      morningIncludeTimetable: true,
+      morningIncludeEvents: true,
+      morningIncludeTodos: true,
+      morningIncludeDday: true,
+      nightEnabled: true,
+      nightTime: '21:00',
+      nightIncludeTodos: true,
+      nightIncludeHabits: true,
+      format: 'detailed' // 'compact' | 'detailed' | 'cheer'
+    };
+
+    let cachedPushConfig = null;
+    let fcmForegroundBound = false;
+
+    function initForegroundPushListener() {
+      if (fcmForegroundBound) return;
+      try {
+        if (typeof firebase !== 'undefined' && firebase.messaging && firebase.messaging.isSupported()) {
+          const messaging = firebase.messaging();
+          messaging.onMessage((payload) => {
+            const title = (payload.notification && payload.notification.title) || 'DAYLOG 알림';
+            const body = (payload.notification && payload.notification.body) || '';
+            showToast(`🔔 ${title}${body ? ' · ' + body : ''}`);
+          });
+          fcmForegroundBound = true;
+        }
+      } catch (e) {
+        // 일반 Safari 등 웹 푸시 미지원 환경에서는 조용히 패스
+      }
+    }
+
+    async function loadPushConfigFromCloud() {
+      if (!currentUser) return { settings: { ...DEFAULT_PUSH_SETTINGS }, fcmTokens: [] };
+      try {
+        const snap = await firebase.firestore().collection('users').doc(currentUser.uid).get();
+        const data = snap.exists ? snap.data() : {};
+        const pc = data.pushConfig || {};
+        cachedPushConfig = {
+          settings: { ...DEFAULT_PUSH_SETTINGS, ...(pc.settings || {}) },
+          fcmTokens: Array.isArray(pc.fcmTokens) ? pc.fcmTokens : []
+        };
+      } catch (e) {
+        cachedPushConfig = { settings: { ...DEFAULT_PUSH_SETTINGS }, fcmTokens: [] };
+      }
+      return cachedPushConfig;
+    }
+
+    function buildTimeSelectOptions(max, selectedVal) {
+      let html = '';
+      for (let i = 0; i < max; i++) {
+        const v = String(i).padStart(2, '0');
+        html += `<option value="${v}" ${v === selectedVal ? 'selected' : ''}>${v}</option>`;
+      }
+      return html;
+    }
+
+    async function openPushSettingsModal() {
+      initForegroundPushListener();
+      if (!currentUser) {
+        openModal('푸시 알림 설정', `
+          <div class="space-y-4">
+            <button onclick="openSettingsModal()" class="inline-flex items-center gap-1 text-xs font-semibold t-accent-text hover:opacity-80">← 설정 메뉴로 돌아가기</button>
+            <div class="t-sub border rounded-2xl p-5 text-center space-y-2">
+              <div class="text-2xl">🔐</div>
+              <div class="text-xs font-bold t-text">로그인이 필요해요</div>
+              <p class="text-[11px] t-muted leading-relaxed">푸시 알림은 내 클라우드 계정과 연동되어 작동합니다.<br>먼저 구글 로그인을 완료해 주세요.</p>
+            </div>
+          </div>
+        `);
+        return;
+      }
+
+      openModal('푸시 알림 설정', `<div class="py-10 text-center text-xs t-muted">알림 설정을 불러오는 중...</div>`);
+      const pc = await loadPushConfigFromCloud();
+      renderPushSettingsModal(pc);
+    }
+
+    function renderPushSettingsModal(pc) {
+      const s = { ...DEFAULT_PUSH_SETTINGS, ...(pc.settings || {}) };
+      const tokens = Array.isArray(pc.fcmTokens) ? pc.fcmTokens : [];
+      const localToken = localStorage.getItem('daylog_fcm_token') || '';
+      const isThisDeviceRegistered = !!(localToken && tokens.includes(localToken));
+      const supportsPush = ('Notification' in window) && ('serviceWorker' in navigator);
+      const perm = supportsPush ? Notification.permission : 'unsupported';
+
+      const [mH, mM] = (s.morningTime || '08:00').split(':');
+      const [nH, nM] = (s.nightTime || '21:00').split(':');
+
+      let statusBanner = '';
+      if (!supportsPush) {
+        statusBanner = `
+          <div class="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3 text-[11px] text-amber-400 leading-relaxed">
+            <strong>아이폰 안내:</strong> 사파리 브라우저에서는 알림을 켤 수 없어요. 반드시 <strong>공유 → 홈 화면에 추가</strong>로 설치한 DAYLOG 아이콘으로 열어서 켜주세요. (iOS 16.4 이상)
+          </div>`;
+      } else if (perm === 'denied') {
+        statusBanner = `
+          <div class="rounded-2xl border border-red-500/35 bg-red-500/10 p-3 text-[11px] text-red-400 leading-relaxed">
+            알림 권한이 차단되어 있어요. 아이폰 <strong>설정 → 알림 → DAYLOG</strong>에서 알림 허용을 켠 뒤 다시 시도해 주세요.
+          </div>`;
+      }
+
+      openModal('푸시 알림 설정', `
+        <div class="space-y-3.5 max-h-[72vh] overflow-y-auto pr-0.5">
+          <button onclick="openSettingsModal()" class="inline-flex items-center gap-1 text-xs font-semibold t-accent-text hover:opacity-80">← 설정 메뉴로 돌아가기</button>
+
+          ${statusBanner}
+
+          <!-- 기기 등록 카드 -->
+          <div class="t-sub border rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold t-text">이 기기 푸시 알림</div>
+                <div class="text-[11px] t-muted mt-0.5">
+                  ${isThisDeviceRegistered
+                    ? `✅ 연결됨 (등록 기기 ${tokens.length}대)`
+                    : `미연결 (등록 기기 ${tokens.length}대)`}
+                </div>
+              </div>
+              ${isThisDeviceRegistered
+                ? `<button type="button" onclick="disablePushOnThisDevice()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-semibold">연결 해제</button>`
+                : `<button type="button" onclick="enablePushOnThisDevice()" class="px-3 py-1.5 rounded-xl t-accent-bg text-[11px] font-semibold">알림 켜기</button>`
+              }
+            </div>
+            ${tokens.length > 0 ? `
+              <button type="button" onclick="sendTestPushNotification()" class="w-full py-2 rounded-xl t-card t-card-hover border text-[11px] font-semibold t-text-sub transition">
+                📨 테스트 알림 지금 보내기
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- 1. 시간표 일정 알림 -->
+          <div class="t-sub border rounded-2xl p-3.5 space-y-2.5">
+            <label class="flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="text-xs font-bold t-text">⏰ 시간표 일정 미리 알림</div>
+                <div class="text-[11px] t-muted">수업·일정 시작 전에 알림을 받아요</div>
+              </div>
+              <input id="ps-tt-enabled" type="checkbox" ${s.timetableEnabled ? 'checked' : ''} class="w-4 h-4 accent-indigo-500" />
+            </label>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t t-border-soft">
+              <span class="text-[11px] t-text-sub">알림 시점</span>
+              <select id="ps-tt-before" class="t-input border rounded-xl px-2.5 py-1.5 text-xs font-semibold focus:outline-none">
+                ${[5, 10, 15, 30, 60].map(m => `<option value="${m}" ${Number(s.timetableBeforeMin) === m ? 'selected' : ''}>시작 ${m}분 전</option>`).join('')}
+              </select>
+            </div>
+            <label class="flex items-center justify-between cursor-pointer text-[11px] t-muted">
+              <span>캘린더에 시간이 지정된 일정도 함께 알림</span>
+              <input id="ps-cal-time" type="checkbox" ${s.includeCalendarTimeEvents ? 'checked' : ''} class="w-3.5 h-3.5 accent-indigo-500" />
+            </label>
+          </div>
+
+          <!-- 2. 아침 일정 브리핑 -->
+          <div class="t-sub border rounded-2xl p-3.5 space-y-2.5">
+            <label class="flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="text-xs font-bold t-text">☀️ 아침 오늘 일정 브리핑</div>
+                <div class="text-[11px] t-muted">매일 정해진 시간에 오늘 계획을 요약해요</div>
+              </div>
+              <input id="ps-morning-enabled" type="checkbox" ${s.morningEnabled ? 'checked' : ''} class="w-4 h-4 accent-indigo-500" />
+            </label>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t t-border-soft">
+              <span class="text-[11px] t-text-sub">발송 시각</span>
+              <div class="flex items-center gap-1">
+                <select id="ps-morning-h" class="t-input border rounded-xl px-2 py-1.5 text-xs font-bold focus:outline-none">${buildTimeSelectOptions(24, mH)}</select>
+                <span class="text-xs font-bold t-muted">:</span>
+                <select id="ps-morning-m" class="t-input border rounded-xl px-2 py-1.5 text-xs font-bold focus:outline-none">${buildTimeSelectOptions(60, mM)}</select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1 text-[11px] t-text-sub">
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="ps-morning-tt" type="checkbox" ${s.morningIncludeTimetable ? 'checked' : ''} class="accent-indigo-500" />시간표 포함</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="ps-morning-ev" type="checkbox" ${s.morningIncludeEvents ? 'checked' : ''} class="accent-indigo-500" />캘린더 일정</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="ps-morning-td" type="checkbox" ${s.morningIncludeTodos ? 'checked' : ''} class="accent-indigo-500" />오늘 할 일</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="ps-morning-dd" type="checkbox" ${s.morningIncludeDday ? 'checked' : ''} class="accent-indigo-500" />1순위 디데이</label>
+            </div>
+          </div>
+
+          <!-- 3. 밤 미완료 리마인더 -->
+          <div class="t-sub border rounded-2xl p-3.5 space-y-2.5">
+            <label class="flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="text-xs font-bold t-text">🌙 밤 미완료 체크 리마인더</div>
+                <div class="text-[11px] t-muted">아직 못 끝낸 할 일과 루틴을 챙겨드려요</div>
+              </div>
+              <input id="ps-night-enabled" type="checkbox" ${s.nightEnabled ? 'checked' : ''} class="w-4 h-4 accent-indigo-500" />
+            </label>
+            <div class="flex items-center justify-between gap-2 pt-1 border-t t-border-soft">
+              <span class="text-[11px] t-text-sub">발송 시각</span>
+              <div class="flex items-center gap-1">
+                <select id="ps-night-h" class="t-input border rounded-xl px-2 py-1.5 text-xs font-bold focus:outline-none">${buildTimeSelectOptions(24, nH)}</select>
+                <span class="text-xs font-bold t-muted">:</span>
+                <select id="ps-night-m" class="t-input border rounded-xl px-2 py-1.5 text-xs font-bold focus:outline-none">${buildTimeSelectOptions(60, nM)}</select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1 text-[11px] t-text-sub">
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="ps-night-td" type="checkbox" ${s.nightIncludeTodos ? 'checked' : ''} class="accent-indigo-500" />미완료 할 일</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="ps-night-hb" type="checkbox" ${s.nightIncludeHabits ? 'checked' : ''} class="accent-indigo-500" />미완료 루틴</label>
+            </div>
+          </div>
+
+          <!-- 4. 알림 문구 형식 -->
+          <div class="t-sub border rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-bold t-text">✍️ 알림 문구 형식</div>
+            <div class="space-y-1.5 text-[11px]">
+              <label class="flex items-start gap-2 p-2 rounded-xl t-card border cursor-pointer">
+                <input type="radio" name="ps-format" value="detailed" ${s.format === 'detailed' ? 'checked' : ''} class="mt-0.5 accent-indigo-500" />
+                <div>
+                  <div class="font-bold t-text">상세형 (기본)</div>
+                  <div class="t-muted">예: 오늘 일정: 09:00 선형대수, 14:00 헬스 · 할 일 3개</div>
+                </div>
+              </label>
+              <label class="flex items-start gap-2 p-2 rounded-xl t-card border cursor-pointer">
+                <input type="radio" name="ps-format" value="compact" ${s.format === 'compact' ? 'checked' : ''} class="mt-0.5 accent-indigo-500" />
+                <div>
+                  <div class="font-bold t-text">간결형 (개수만)</div>
+                  <div class="t-muted">예: 시간표 2 · 일정 1 · 할 일 3개 예정</div>
+                </div>
+              </label>
+              <label class="flex items-start gap-2 p-2 rounded-xl t-card border cursor-pointer">
+                <input type="radio" name="ps-format" value="cheer" ${s.format === 'cheer' ? 'checked' : ''} class="mt-0.5 accent-indigo-500" />
+                <div>
+                  <div class="font-bold t-text">응원형 (상세 + 한마디)</div>
+                  <div class="t-muted">예: 남은 할 일 2개, 루틴 1개! 오늘도 마무리 화이팅</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="button" onclick="savePushSettings()" class="w-full py-2.5 rounded-xl t-accent-bg text-xs font-bold shadow-sm">
+            알림 설정 저장하기
+          </button>
+        </div>
+      `);
+    }
+
+    function readPushSettingsForm() {
+      return {
+        timetableEnabled: !!document.getElementById('ps-tt-enabled')?.checked,
+        timetableBeforeMin: Number(document.getElementById('ps-tt-before')?.value || 10),
+        includeCalendarTimeEvents: !!document.getElementById('ps-cal-time')?.checked,
+        morningEnabled: !!document.getElementById('ps-morning-enabled')?.checked,
+        morningTime: `${document.getElementById('ps-morning-h')?.value || '08'}:${document.getElementById('ps-morning-m')?.value || '00'}`,
+        morningIncludeTimetable: !!document.getElementById('ps-morning-tt')?.checked,
+        morningIncludeEvents: !!document.getElementById('ps-morning-ev')?.checked,
+        morningIncludeTodos: !!document.getElementById('ps-morning-td')?.checked,
+        morningIncludeDday: !!document.getElementById('ps-morning-dd')?.checked,
+        nightEnabled: !!document.getElementById('ps-night-enabled')?.checked,
+        nightTime: `${document.getElementById('ps-night-h')?.value || '21'}:${document.getElementById('ps-night-m')?.value || '00'}`,
+        nightIncludeTodos: !!document.getElementById('ps-night-td')?.checked,
+        nightIncludeHabits: !!document.getElementById('ps-night-hb')?.checked,
+        format: document.querySelector('input[name="ps-format"]:checked')?.value || 'detailed'
+      };
+    }
+
+    async function savePushSettings() {
+      if (!currentUser) { showToast('먼저 로그인해 주세요.'); return; }
+      const settings = readPushSettingsForm();
+      try {
+        await firebase.firestore().collection('users').doc(currentUser.uid).set({
+          pushConfig: {
+            settings,
+            updatedAt: new Date().toISOString()
+          }
+        }, { merge: true });
+        if (!cachedPushConfig) cachedPushConfig = { settings, fcmTokens: [] };
+        cachedPushConfig.settings = settings;
+        showToast('푸시 알림 설정이 저장되었습니다.');
+      } catch (err) {
+        console.error(err);
+        showToast('설정 저장에 실패했습니다.');
+      }
+    }
+
+    async function enablePushOnThisDevice() {
+      if (!currentUser) { showToast('먼저 로그인해 주세요.'); return; }
+      if (!PUSH_VAPID_KEY || PUSH_VAPID_KEY.includes('붙여넣기')) {
+        showToast('코드의 PUSH_VAPID_KEY에 Firebase 웹 푸시 키를 먼저 넣어주세요.');
+        return;
+      }
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        showToast('홈 화면에 추가한 앱에서 열어주세요.');
+        return;
+      }
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          showToast('알림 권한이 허용되지 않았습니다.');
+          renderPushSettingsModal(cachedPushConfig || { settings: DEFAULT_PUSH_SETTINGS, fcmTokens: [] });
+          return;
+        }
+        const swReg = await navigator.serviceWorker.register('./firebase-messaging-sw.js', { scope: './' });
+        await navigator.serviceWorker.ready;
+
+        const messaging = firebase.messaging();
+        const token = await messaging.getToken({
+          vapidKey: PUSH_VAPID_KEY,
+          serviceWorkerRegistration: swReg
+        });
+        if (!token) {
+          showToast('알림 토큰 발급에 실패했습니다.');
+          return;
+        }
+
+        const settings = readPushSettingsForm();
+        await firebase.firestore().collection('users').doc(currentUser.uid).set({
+          pushConfig: {
+            settings,
+            fcmTokens: firebase.firestore.FieldValue.arrayUnion(token),
+            updatedAt: new Date().toISOString()
+          }
+        }, { merge: true });
+
+        localStorage.setItem('daylog_fcm_token', token);
+        initForegroundPushListener();
+        const updated = await loadPushConfigFromCloud();
+        renderPushSettingsModal(updated);
+        showToast('이 기기에 DAYLOG 푸시 알림이 연결되었습니다!');
+      } catch (err) {
+        console.error('Push enable error:', err);
+        showToast('알림 연결 실패: ' + (err.message || '설정을 확인해 주세요.'));
+      }
+    }
+
+    async function disablePushOnThisDevice() {
+      if (!currentUser) return;
+      const localToken = localStorage.getItem('daylog_fcm_token');
+      try {
+        if (localToken) {
+          await firebase.firestore().collection('users').doc(currentUser.uid).set({
+            pushConfig: {
+              fcmTokens: firebase.firestore.FieldValue.arrayRemove(localToken),
+              updatedAt: new Date().toISOString()
+            }
+          }, { merge: true });
+          localStorage.removeItem('daylog_fcm_token');
+        }
+        const updated = await loadPushConfigFromCloud();
+        renderPushSettingsModal(updated);
+        showToast('이 기기의 알림 연결을 해제했습니다.');
+      } catch (err) {
+        console.error(err);
+        showToast('연결 해제 중 오류가 발생했습니다.');
+      }
+    }
+
+    async function sendTestPushNotification() {
+      if (!currentUser) return;
+      showToast('테스트 알림을 요청하는 중...');
+      try {
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch(`${WORKER_HUB_URL}/push/test`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${idToken}`
+          }
+        });
+        const json = await res.json();
+        if (res.ok && json.ok) {
+          showToast('테스트 알림을 보냈어요! 잠시 후 상단을 확인해 보세요.');
+        } else {
+          showToast('발송 실패: ' + (json.error || '서버를 먼저 업데이트해 주세요.'));
+        }
+      } catch (err) {
+        showToast('서버 연결 오류: 다음 단계의 Cloudflare 서버 패치가 필요해요.');
+      }
+    }
+    
     function openSettingsDataInfo() {
       openModal('정보 및 데이터 관리', `
         <div class="space-y-4">
