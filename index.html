@@ -3411,29 +3411,48 @@
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const size = 400; // 1:1 square crop & lightweight compression for Firestore sync
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
           const minSide = Math.min(img.width, img.height);
-          ctx.drawImage(
-            img,
-            (img.width - minSide) / 2,
-            (img.height - minSide) / 2,
-            minSide,
-            minSide,
-            0,
-            0,
-            size,
-            size
-          );
-          tempDdayBgDataUrl = canvas.toDataURL('image/jpeg', 0.68);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+
+          // 최대 8~10장 안전 동기화를 위한 사진당 상한 (~95KB)
+          const MAX_PHOTO_CHARS = 95000;
+          const sizes = [800, 680, 560];
+          const qualities = [0.92, 0.85, 0.78, 0.70];
+
+          const canvas = document.createElement('canvas');
+          canvas.width = 1;
+          canvas.height = 1;
+          const mime = canvas.toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+
+          let bestDataUrl = '';
+          outer:
+          for (const size of sizes) {
+            const targetSize = Math.min(size, minSide);
+            canvas.width = targetSize;
+            canvas.height = targetSize;
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.clearRect(0, 0, targetSize, targetSize);
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+
+            for (const q of qualities) {
+              const dataUrl = canvas.toDataURL(mime, q);
+              bestDataUrl = dataUrl;
+              if (dataUrl.length <= MAX_PHOTO_CHARS) {
+                break outer;
+              }
+            }
+          }
+
+          tempDdayBgDataUrl = bestDataUrl;
           const preview = document.getElementById('dd-bg-preview');
           if (preview) {
             preview.style.backgroundImage = `url('${tempDdayBgDataUrl}')`;
             preview.innerHTML = '';
           }
+          showToast(`고화질 적용 완료 (${Math.round(bestDataUrl.length / 1024)}KB)`);
         };
         img.src = ev.target.result;
       };
@@ -3549,8 +3568,29 @@
         bgImage: tempDdayBgDataUrl || ''
       };
       if (!Array.isArray(ownState.ddays)) ownState.ddays = [];
-      const idx = ownState.ddays.findIndex(x => x.id === item.id);
-      if (idx >= 0) ownState.ddays[idx] = item; else ownState.ddays.push(item);
+      const nextDdays = [...ownState.ddays];
+      const idx = nextDdays.findIndex(x => x.id === item.id);
+      if (idx >= 0) nextDdays[idx] = item; else nextDdays.push(item);
+
+      // Firestore 1MB 문서 제한 보호 (약 920KB 초과 시 차단)
+      const testPayload = {
+        profile: ownState.profile,
+        shareSettings: ownState.shareSettings,
+        theme: ownState.theme,
+        data: {
+          memos: ownState.memos,
+          timetables: ownState.timetables,
+          calendar: ownState.calendar,
+          habits: ownState.habits,
+          ddays: nextDdays
+        }
+      };
+      if (new Blob([JSON.stringify(testPayload)]).size > 940000) {
+        showToast('사진 용량 한도(약 10장)에 도달했습니다. 다른 사진 배경을 정리해 주세요.');
+        return;
+      }
+
+      ownState.ddays = nextDdays;
       saveState(true); closeModal(); renderDdayTab(); showToast('디데이가 저장되었습니다.');
     }
 
