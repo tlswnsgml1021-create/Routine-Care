@@ -3068,7 +3068,19 @@
       if (!ev) return;
 
       const tt = getViewState().timetables;
+      const activeGroup = tt.activeGroup || 'weekday';
+      const visibleDays = tt.viewMode === 'week'
+        ? (activeGroup === 'weekend' ? [5, 6] : [0, 1, 2, 3, 4])
+        : [tt.selectedDay];
+
+      // 하루짜리 일정이고 주간(2칸 이상) 보기일 때만 좌우 요일 전환 허용
+      const canMoveDay = ev.days.length === 1 && tt.viewMode === 'week' && visibleDays.length > 1;
+      const origDayIdx = ev.days[0];
+      const origColIdx = visibleDays.indexOf(origDayIdx);
+      const colWidth = blockEl.parentElement ? blockEl.parentElement.getBoundingClientRect().width : 0;
+
       const hourHeight = 48;
+      const startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
       const startY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
       const origStartMin = timeToMinutes(ev.start);
       const origEndMin = timeToMinutes(ev.end);
@@ -3077,6 +3089,7 @@
       let dragActivated = false;
       let pendingStart = ev.start;
       let pendingEnd = ev.end;
+      let pendingDay = origDayIdx;
       let pillEl = null;
 
       const longPressTimer = setTimeout(() => {
@@ -3085,38 +3098,59 @@
         if (navigator.vibrate) navigator.vibrate(15);
 
         pillEl = document.createElement('div');
-        pillEl.className = 'fixed toast-safe-top left-1/2 -translate-x-1/2 z-[120] px-4 py-1.5 rounded-full t-accent-bg text-xs font-bold shadow-xl pointer-events-none';
-        pillEl.textContent = `🧲 ${ev.start} ~ ${ev.end} (정각 이동)`;
+        pillEl.className = 'fixed toast-safe-top left-1/2 -translate-x-1/2 z-[120] px-4 py-1.5 rounded-full t-accent-bg text-xs font-bold shadow-xl pointer-events-none whitespace-nowrap';
+        pillEl.textContent = canMoveDay
+          ? `🧲 ${DAYS_KO[pendingDay]} · ${ev.start} ~ ${ev.end} (요일·정각 이동)`
+          : `🧲 ${ev.start} ~ ${ev.end} (${ev.days.length > 1 ? '고정 일정 · ' : ''}시간만 이동)`;
         document.body.appendChild(pillEl);
       }, 260);
 
       function onMove(moveEv) {
+        const curX = moveEv.type === 'touchmove' ? moveEv.touches[0].clientX : moveEv.clientX;
         const curY = moveEv.type === 'touchmove' ? moveEv.touches[0].clientY : moveEv.clientY;
+        const dx = curX - startX;
         const dy = curY - startY;
 
         if (!dragActivated) {
-          if (Math.abs(dy) > 8) {
-            cleanup(); // Cancel long-press so normal scrolling works
+          if (Math.abs(dy) > 8 || Math.abs(dx) > 8) {
+            cleanup(); // 꾹 누르기 전에 스크롤하면 드래그 취소
           }
           return;
         }
 
         if (moveEv.cancelable) moveEv.preventDefault();
 
-        // Magnetic quantize strictly to exact integer hours (XX:00)
-        const rawStartMin = origStartMin + (dy / hourHeight) * 60;
-        let snappedHour = Math.round(rawStartMin / 60);
-        const maxStartHour = Math.floor((24 * 60 - duration) / 60);
-        snappedHour = Math.max(tt.startHour, Math.min(Math.min(maxStartHour, tt.endHour - 1), snappedHour));
-
-        const newStartMin = snappedHour * 60;
-        const newEndMin = newStartMin + duration;
+        // 1) 세로 이동: 위아래 20px 이상 움직이면 정각(XX:00) 단위로 마그네틱 스냅
+        let newStartMin = origStartMin;
+        let newEndMin = origEndMin;
+        if (Math.abs(dy) >= 20) {
+          const rawStartMin = origStartMin + (dy / hourHeight) * 60;
+          let snappedHour = Math.round(rawStartMin / 60);
+          const maxStartHour = Math.floor((24 * 60 - duration) / 60);
+          snappedHour = Math.max(tt.startHour, Math.min(Math.min(maxStartHour, tt.endHour - 1), snappedHour));
+          newStartMin = snappedHour * 60;
+          newEndMin = newStartMin + duration;
+        }
         pendingStart = minToTimeStr(newStartMin);
         pendingEnd = minToTimeStr(newEndMin);
 
         const newTop = ((newStartMin - tt.startHour * 60) / 60) * hourHeight;
         blockEl.style.top = `${newTop + 1}px`;
-        if (pillEl) pillEl.textContent = `🧲 ${pendingStart} ~ ${pendingEnd}`;
+
+        // 2) 가로 이동: 하루짜리 일정일 때만 요일 칸 단위로 스냅
+        if (canMoveDay && origColIdx >= 0 && colWidth > 0) {
+          const colOffset = Math.round(dx / colWidth);
+          const targetColIdx = Math.max(0, Math.min(visibleDays.length - 1, origColIdx + colOffset));
+          pendingDay = visibleDays[targetColIdx];
+          const shiftX = (targetColIdx - origColIdx) * colWidth;
+          blockEl.style.transform = `translateX(${shiftX}px) scale(1.03)`;
+        }
+
+        if (pillEl) {
+          pillEl.textContent = canMoveDay
+            ? `🧲 ${DAYS_KO[pendingDay]} · ${pendingStart} ~ ${pendingEnd}`
+            : `🧲 ${pendingStart} ~ ${pendingEnd}`;
+        }
       }
 
       function onEnd() {
@@ -3125,11 +3159,15 @@
         if (wasDragging) {
           ttJustDragged = true;
           setTimeout(() => { ttJustDragged = false; }, 220);
-          if (pendingStart !== ev.start || pendingEnd !== ev.end) {
+          const timeChanged = pendingStart !== ev.start || pendingEnd !== ev.end;
+          const dayChanged = canMoveDay && pendingDay !== origDayIdx;
+          if (timeChanged || dayChanged) {
             ev.start = pendingStart;
             ev.end = pendingEnd;
+            if (dayChanged) ev.days = [pendingDay];
             saveState();
-            showToast(`시간이 ${ev.start} ~ ${ev.end}로 이동되었습니다.`);
+            const dayText = dayChanged ? `${DAYS_KO[pendingDay]}요일 ` : '';
+            showToast(`일정이 ${dayText}${ev.start} ~ ${ev.end}로 이동되었습니다.`);
           }
           renderTimetableTab();
         }
@@ -3138,6 +3176,7 @@
       function cleanup() {
         clearTimeout(longPressTimer);
         blockEl.classList.remove('tt-block-dragging');
+        blockEl.style.transform = '';
         if (pillEl) { pillEl.remove(); pillEl = null; }
         window.removeEventListener('touchmove', onMove, { passive: false });
         window.removeEventListener('touchend', onEnd);
@@ -3245,7 +3284,7 @@
       renderDdayTab();
     }
 
-    function renderDdayTab() {
+   function renderDdayTab() {
       const list = getViewState().ddays || [];
       const cats = ['전체', ...new Set(list.map(x => x.cat || '생활'))];
       if (!cats.includes(ddayFilterCat)) ddayFilterCat = '전체';
@@ -3275,39 +3314,47 @@
       }
 
       if (ddayViewMode === 'grid') {
-        container.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${filtered.map(item => {
+        container.innerHTML = `<div class="grid grid-cols-2 gap-3">${filtered.map(item => {
           const info = calcDdayInfo(item);
+          const hasBg = !!item.bgImage;
+          const cardStyle = hasBg
+            ? `background-image: linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.16) 45%, rgba(0,0,0,0.78) 100%), url('${item.bgImage}'); background-size: cover; background-position: center; border-color: ${item.color}88;`
+            : `background: linear-gradient(155deg, ${item.color}24 0%, var(--bg-card) 75%); border-color: ${item.color}55;`;
           return `
-            <div onclick="openDdayDetailModal('${item.id}')" class="relative rounded-2xl p-3.5 min-h-[136px] border cursor-pointer flex flex-col justify-between overflow-hidden transition hover:brightness-105"
-              style="background: linear-gradient(155deg, ${item.color}24 0%, var(--bg-card) 75%); border-color: ${item.color}55;">
-              <div class="flex items-start justify-between gap-1">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="text-lg leading-none">${item.emoji || '✨'}</span>
-                  <span class="text-xs font-bold t-text truncate">${escapeHtml(item.title)}</span>
+            <div onclick="openDdayDetailModal('${item.id}')" class="aspect-square relative rounded-2xl p-4 border cursor-pointer flex flex-col justify-between overflow-hidden transition hover:brightness-105" style="${cardStyle}">
+              <div>
+                <div class="flex items-start justify-between gap-1">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-lg leading-none drop-shadow">${item.emoji || '✨'}</span>
+                    <span class="text-[13px] font-bold truncate ${hasBg ? 'text-white drop-shadow' : 't-text'}">${escapeHtml(item.title)}</span>
+                  </div>
+                  ${item.pinned ? `<span class="text-[11px] drop-shadow">📌</span>` : ''}
                 </div>
-                ${item.pinned ? `<span class="text-[10px]">📌</span>` : ''}
+                <div class="text-[11px] mt-1 ${hasBg ? 'text-white/80 drop-shadow' : 't-muted'}">${info.dateFmt}</div>
               </div>
-              <div class="text-[10.5px] t-muted mt-1">${info.dateFmt}</div>
-              <div class="mt-auto pt-3 flex items-end justify-between">
-                <span class="text-[10px] font-medium t-muted truncate">${info.subText}</span>
-                <span class="text-xl font-black tracking-tight shrink-0" style="color:${item.color}">${info.badge}</span>
+              <div class="pt-2 flex items-end justify-between gap-1">
+                <span class="text-[11px] font-medium truncate ${hasBg ? 'text-white/85 drop-shadow' : 't-muted'}">${info.subText}</span>
+                <span class="text-2xl font-black tracking-tight shrink-0 leading-none ${hasBg ? 'text-white drop-shadow-md' : ''}" style="${hasBg ? '' : `color:${item.color}`}">${info.badge}</span>
               </div>
             </div>`;
         }).join('')}</div>`;
       } else {
         container.innerHTML = `<div class="space-y-2">${filtered.map(item => {
           const info = calcDdayInfo(item);
+          const hasBg = !!item.bgImage;
+          const rowStyle = hasBg
+            ? `background-image: linear-gradient(90deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0.72) 100%), url('${item.bgImage}'); background-size: cover; background-position: center; border-left: 4px solid ${item.color};`
+            : `border-left: 4px solid ${item.color};`;
           return `
-            <div onclick="openDdayDetailModal('${item.id}')" class="t-card t-card-hover border rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer transition"
-              style="border-left: 4px solid ${item.color};">
+            <div onclick="openDdayDetailModal('${item.id}')" class="t-card t-card-hover border rounded-2xl px-3.5 py-3.5 flex items-center justify-between gap-3 cursor-pointer transition overflow-hidden" style="${rowStyle}">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background-color:${item.color}22">${item.emoji || '✨'}</div>
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background-color:${hasBg ? 'rgba(255,255,255,0.16)' : item.color + '22'}">${item.emoji || '✨'}</div>
                 <div class="min-w-0">
-                  <div class="text-sm font-bold t-text truncate">${item.pinned ? '📌 ' : ''}${escapeHtml(item.title)}</div>
-                  <div class="text-[11px] t-muted">${info.dateFmt} · ${info.subText}</div>
+                  <div class="text-sm font-bold truncate ${hasBg ? 'text-white drop-shadow' : 't-text'}">${item.pinned ? '📌 ' : ''}${escapeHtml(item.title)}</div>
+                  <div class="text-[11px] ${hasBg ? 'text-white/80 drop-shadow' : 't-muted'}">${info.dateFmt} · ${info.subText}</div>
                 </div>
               </div>
-              <div class="text-lg font-black tracking-tight shrink-0" style="color:${item.color}">${info.badge}</div>
+              <div class="text-lg font-black tracking-tight shrink-0 ${hasBg ? 'text-white drop-shadow' : ''}" style="${hasBg ? '' : `color:${item.color}`}">${info.badge}</div>
             </div>`;
         }).join('')}</div>`;
       }
@@ -3355,6 +3402,53 @@
       openDdayEditorModal(null, p.isCustom ? null : p);
     }
 
+    let tempDdayBgDataUrl = '';
+
+    function handleDdayBgUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const size = 400; // 1:1 square crop & lightweight compression for Firestore sync
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          ctx.drawImage(
+            img,
+            (img.width - minSide) / 2,
+            (img.height - minSide) / 2,
+            minSide,
+            minSide,
+            0,
+            0,
+            size,
+            size
+          );
+          tempDdayBgDataUrl = canvas.toDataURL('image/jpeg', 0.68);
+          const preview = document.getElementById('dd-bg-preview');
+          if (preview) {
+            preview.style.backgroundImage = `url('${tempDdayBgDataUrl}')`;
+            preview.innerHTML = '';
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearTempDdayBg() {
+      tempDdayBgDataUrl = '';
+      const preview = document.getElementById('dd-bg-preview');
+      if (preview) {
+        preview.style.backgroundImage = '';
+        preview.innerHTML = `<span class="text-[11px] t-muted">사진 없음</span>`;
+      }
+    }
+
     function openDdayEditorModal(id = null, preset = null) {
       const existing = id ? (ownState.ddays || []).find(x => x.id === id) : null;
       const title = existing ? existing.title : (preset ? preset.title : '');
@@ -3365,6 +3459,7 @@
       const color = existing ? existing.color : (preset ? preset.color : COLOR_PALETTE[0]);
       const pinned = existing ? !!existing.pinned : false;
       const memo = existing ? (existing.memo || '') : '';
+      tempDdayBgDataUrl = existing ? (existing.bgImage || '') : '';
 
       openModal(existing ? '디데이 수정' : '디데이 등록', `
         <div class="space-y-3">
@@ -3399,6 +3494,24 @@
               <input id="dd-pinned" type="checkbox" ${pinned ? 'checked' : ''} class="w-4 h-4 accent-indigo-500" />
             </label>
           </div>
+
+          <!-- Background Photo Picker -->
+          <div class="t-input border rounded-2xl p-2.5 flex items-center gap-3">
+            <div id="dd-bg-preview" class="w-14 h-14 rounded-xl t-sub border bg-cover bg-center flex items-center justify-center shrink-0 overflow-hidden" style="${tempDdayBgDataUrl ? `background-image:url('${tempDdayBgDataUrl}')` : ''}">
+              ${tempDdayBgDataUrl ? '' : `<span class="text-[11px] t-muted">사진 없음</span>`}
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="text-xs font-bold t-text">배경 사진 (선택)</div>
+              <div class="flex gap-1.5">
+                <label class="px-2.5 py-1.5 rounded-lg t-accent-bg text-[11px] font-semibold cursor-pointer transition">
+                  사진 선택
+                  <input type="file" accept="image/*" onchange="handleDdayBgUpload(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="clearTempDdayBg()" class="px-2.5 py-1.5 rounded-lg t-card t-card-hover border text-[11px] t-muted transition">기본 배경</button>
+              </div>
+            </div>
+          </div>
+
           <input id="dd-memo" type="text" value="${escapeHtml(memo)}" placeholder="짧은 다짐이나 메모 (선택)" class="w-full t-input border rounded-xl px-3 py-2 text-xs focus:outline-none" />
           <div>
             <label class="block text-[11px] t-muted mb-1.5">포인트 색상</label>
@@ -3432,7 +3545,8 @@
         cat: document.getElementById('dd-cat').value,
         pinned: document.getElementById('dd-pinned').checked,
         memo: document.getElementById('dd-memo').value.trim(),
-        color: document.querySelector('input[name="dd-color"]:checked')?.value || COLOR_PALETTE[0]
+        color: document.querySelector('input[name="dd-color"]:checked')?.value || COLOR_PALETTE[0],
+        bgImage: tempDdayBgDataUrl || ''
       };
       if (!Array.isArray(ownState.ddays)) ownState.ddays = [];
       const idx = ownState.ddays.findIndex(x => x.id === item.id);
@@ -3451,8 +3565,11 @@
       const info = calcDdayInfo(item);
       const base = parseDateStr(item.date);
       const today = parseDateStr(getTodayStr());
+      const hasBg = !!item.bgImage;
+      const headerStyle = hasBg
+        ? `background-image: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.78) 100%), url('${item.bgImage}'); background-size: cover; background-position: center; border-color: ${item.color}88;`
+        : `background: linear-gradient(145deg, ${item.color}24, var(--bg-sub)); border-color: ${item.color}55;`;
 
-      // Automatic Anniversary Milestones (100일, 200일, 300일, 1주년, 500일, 2주년, 1000일)
       const milestones = [
         { label: '100일', addDays: 99 },
         { label: '200일', addDays: 199 },
@@ -3473,13 +3590,13 @@
 
       openModal('디데이 상세 · 기념일 계산', `
         <div class="space-y-4">
-          <div class="rounded-2xl p-4 border text-center space-y-1" style="background: linear-gradient(145deg, ${item.color}24, var(--bg-sub)); border-color: ${item.color}55;">
-            <div class="text-3xl">${item.emoji || '✨'}</div>
-            <div class="text-base font-bold t-text">${escapeHtml(item.title)}</div>
-            <div class="text-xs t-muted">${info.dateFmt}</div>
-            <div class="text-3xl font-black pt-1" style="color:${item.color}">${info.badge}</div>
-            <div class="text-[11px] font-medium t-text-sub">${info.subText}</div>
-            ${item.memo ? `<div class="text-xs t-muted pt-2 border-t t-border-soft mt-2">${escapeHtml(item.memo)}</div>` : ''}
+          <div class="rounded-2xl p-5 border text-center space-y-1 overflow-hidden" style="${headerStyle}">
+            <div class="text-3xl drop-shadow">${item.emoji || '✨'}</div>
+            <div class="text-base font-bold ${hasBg ? 'text-white drop-shadow' : 't-text'}">${escapeHtml(item.title)}</div>
+            <div class="text-xs ${hasBg ? 'text-white/80 drop-shadow' : 't-muted'}">${info.dateFmt}</div>
+            <div class="text-3xl font-black pt-1 ${hasBg ? 'text-white drop-shadow-md' : ''}" style="${hasBg ? '' : `color:${item.color}`}">${info.badge}</div>
+            <div class="text-[11px] font-medium ${hasBg ? 'text-white/85 drop-shadow' : 't-text-sub'}">${info.subText}</div>
+            ${item.memo ? `<div class="text-xs pt-2 border-t mt-2 ${hasBg ? 'text-white/85 border-white/20 drop-shadow' : 't-muted t-border-soft'}">${escapeHtml(item.memo)}</div>` : ''}
           </div>
           <div class="space-y-1.5">
             <div class="text-xs font-bold t-text px-1">자동 기념일 계산</div>
@@ -3495,10 +3612,12 @@
               `).join('')}
             </div>
           </div>
-          <div class="flex gap-2 pt-1">
-            <button onclick="openDdayEditorModal('${item.id}')" class="flex-1 py-2.5 rounded-xl t-accent-bg text-xs font-semibold">수정하기</button>
-            <button onclick="deleteDdayItem('${item.id}')" class="px-4 py-2.5 rounded-xl bg-red-500/15 text-red-500 text-xs font-semibold">삭제</button>
-          </div>
+          ${!isFriendMode() ? `
+            <div class="flex gap-2 pt-1">
+              <button onclick="openDdayEditorModal('${item.id}')" class="flex-1 py-2.5 rounded-xl t-accent-bg text-xs font-semibold">수정하기</button>
+              <button onclick="deleteDdayItem('${item.id}')" class="px-4 py-2.5 rounded-xl bg-red-500/15 text-red-500 text-xs font-semibold">삭제</button>
+            </div>
+          ` : ''}
         </div>
       `);
     }
