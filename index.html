@@ -990,6 +990,51 @@
     </div>
   </div>
 
+  <!-- D-Day Background Photo Crop & Position Modal -->
+  <div id="dday-crop-backdrop" class="fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-[380px] t-card border rounded-3xl shadow-2xl overflow-hidden p-4 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold t-text">배경 사진 위치 · 비율 조정</span>
+        <button type="button" onclick="resetDdayCrop()" class="text-[11px] font-semibold t-accent-text hover:opacity-80">초기화</button>
+      </div>
+
+      <!-- Fit Mode Toggle -->
+      <div class="grid grid-cols-2 gap-1.5 t-sub p-1 rounded-2xl border">
+        <button id="dd-crop-mode-cover" type="button" onclick="setDdayCropFitMode('cover')" class="py-1.5 rounded-xl text-xs font-bold transition">1:1 꽉 채우기</button>
+        <button id="dd-crop-mode-contain" type="button" onclick="setDdayCropFitMode('contain')" class="py-1.5 rounded-xl text-xs font-bold transition">원본 비율 유지</button>
+      </div>
+
+      <!-- Interactive 1:1 Crop Stage -->
+      <div id="dd-crop-stage" class="relative w-full aspect-square max-w-[290px] mx-auto rounded-2xl overflow-hidden border-2 t-border bg-black touch-none select-none cursor-grab active:cursor-grabbing">
+        <canvas id="dd-crop-canvas" width="580" height="580" class="w-full h-full block"></canvas>
+
+        <!-- Subtle 3x3 Grid & Text Position Guide (Exported Image에는 안 찍힘) -->
+        <div class="pointer-events-none absolute inset-0">
+          <div class="absolute inset-x-0 top-1/3 h-px bg-white/25"></div>
+          <div class="absolute inset-x-0 top-2/3 h-px bg-white/25"></div>
+          <div class="absolute inset-y-0 left-1/3 w-px bg-white/25"></div>
+          <div class="absolute inset-y-0 left-2/3 w-px bg-white/25"></div>
+          <div class="absolute top-3 left-3 text-[10px] font-semibold text-white/60 drop-shadow">제목 위치</div>
+          <div class="absolute bottom-3 right-3 text-xs font-black text-white/60 drop-shadow">D-Day</div>
+        </div>
+      </div>
+
+      <!-- Zoom Slider -->
+      <div class="space-y-1 px-1">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="t-muted font-medium">드래그로 이동 · 슬라이더/핀치로 확대</span>
+          <span id="dd-crop-zoom-label" class="font-bold t-accent-text">100%</span>
+        </div>
+        <input id="dd-crop-zoom" type="range" min="1" max="3" step="0.01" value="1" oninput="onDdayCropZoomInput(this.value)" class="w-full accent-indigo-500 cursor-pointer" />
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeDdayCropModal()" class="flex-1 py-2.5 rounded-xl t-input border text-xs font-semibold t-text-sub">취소</button>
+        <button type="button" onclick="confirmDdayCrop()" class="flex-1 py-2.5 rounded-xl t-accent-bg text-xs font-semibold">이대로 적용</button>
+      </div>
+    </div>
+  </div>
+  
   <!-- Custom Sleek Time Picker Modal (Zero Overflow on iOS) -->
   <div id="time-picker-backdrop" class="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm hidden items-end sm:items-center justify-center p-3" onclick="if(event.target===this) closeCustomTimePicker()">
     <div class="w-full max-w-[380px] t-card border rounded-3xl shadow-2xl overflow-hidden p-4 space-y-4">
@@ -3404,6 +3449,14 @@
 
     let tempDdayBgDataUrl = '';
 
+    let ddCropImg = null;
+    let ddCropBlurCanvas = null;
+    let ddCropFitMode = 'cover'; // 'cover' | 'contain'
+    let ddCropScale = 1;
+    let ddCropOffsetX = 0; // Normalized (-0.5 ~ 0.5 등)
+    let ddCropOffsetY = 0;
+    let ddCropEventsBound = false;
+
     function handleDdayBgUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -3411,52 +3464,247 @@
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
+          ddCropImg = img;
+          ddCropFitMode = 'cover';
+          ddCropScale = 1;
+          ddCropOffsetX = 0;
+          ddCropOffsetY = 0;
 
-          // 최대 8~10장 안전 동기화를 위한 사진당 상한 (~95KB)
-          const MAX_PHOTO_CHARS = 95000;
-          const sizes = [800, 680, 560];
-          const qualities = [0.92, 0.85, 0.78, 0.70];
+          // '원본 비율 유지' 모드에서 여백을 채울 초경량 블러 배경 생성 (모든 iOS Safari 호환)
+          const blurCvs = document.createElement('canvas');
+          blurCvs.width = 24;
+          blurCvs.height = 24;
+          const bCtx = blurCvs.getContext('2d');
+          const bScale = Math.max(24 / img.naturalWidth, 24 / img.naturalHeight);
+          const bw = img.naturalWidth * bScale;
+          const bh = img.naturalHeight * bScale;
+          bCtx.drawImage(img, (24 - bw) / 2, (24 - bh) / 2, bw, bh);
+          ddCropBlurCanvas = blurCvs;
 
-          const canvas = document.createElement('canvas');
-          canvas.width = 1;
-          canvas.height = 1;
-          const mime = canvas.toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
-
-          let bestDataUrl = '';
-          outer:
-          for (const size of sizes) {
-            const targetSize = Math.min(size, minSide);
-            canvas.width = targetSize;
-            canvas.height = targetSize;
-            const ctx = canvas.getContext('2d');
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.clearRect(0, 0, targetSize, targetSize);
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
-
-            for (const q of qualities) {
-              const dataUrl = canvas.toDataURL(mime, q);
-              bestDataUrl = dataUrl;
-              if (dataUrl.length <= MAX_PHOTO_CHARS) {
-                break outer;
-              }
-            }
-          }
-
-          tempDdayBgDataUrl = bestDataUrl;
-          const preview = document.getElementById('dd-bg-preview');
-          if (preview) {
-            preview.style.backgroundImage = `url('${tempDdayBgDataUrl}')`;
-            preview.innerHTML = '';
-          }
-          showToast(`고화질 적용 완료 (${Math.round(bestDataUrl.length / 1024)}KB)`);
+          openDdayCropModal();
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
+      e.target.value = ''; // 같은 사진을 다시 골라 재조정할 때도 열리도록 초기화
+    }
+
+    function openDdayCropModal() {
+      initDdayCropEvents();
+      updateDdayCropControlsUI();
+      renderDdayCropPreview();
+      const bg = document.getElementById('dday-crop-backdrop');
+      bg.classList.remove('hidden');
+      bg.classList.add('flex');
+    }
+
+    function closeDdayCropModal() {
+      const bg = document.getElementById('dday-crop-backdrop');
+      bg.classList.add('hidden');
+      bg.classList.remove('flex');
+    }
+
+    function setDdayCropFitMode(mode) {
+      ddCropFitMode = mode;
+      ddCropScale = 1;
+      ddCropOffsetX = 0;
+      ddCropOffsetY = 0;
+      updateDdayCropControlsUI();
+      renderDdayCropPreview();
+    }
+
+    function onDdayCropZoomInput(val) {
+      ddCropScale = Math.max(1, Math.min(3, parseFloat(val) || 1));
+      clampDdayCropOffsets();
+      updateDdayCropControlsUI();
+      renderDdayCropPreview();
+    }
+
+    function resetDdayCrop() {
+      ddCropScale = 1;
+      ddCropOffsetX = 0;
+      ddCropOffsetY = 0;
+      updateDdayCropControlsUI();
+      renderDdayCropPreview();
+    }
+
+    function updateDdayCropControlsUI() {
+      const coverBtn = document.getElementById('dd-crop-mode-cover');
+      const containBtn = document.getElementById('dd-crop-mode-contain');
+      if (coverBtn) coverBtn.className = `py-1.5 rounded-xl text-xs font-bold transition ${ddCropFitMode === 'cover' ? 't-accent-bg shadow-sm' : 't-muted'}`;
+      if (containBtn) containBtn.className = `py-1.5 rounded-xl text-xs font-bold transition ${ddCropFitMode === 'contain' ? 't-accent-bg shadow-sm' : 't-muted'}`;
+      const slider = document.getElementById('dd-crop-zoom');
+      const label = document.getElementById('dd-crop-zoom-label');
+      if (slider) slider.value = ddCropScale.toFixed(2);
+      if (label) label.textContent = `${Math.round(ddCropScale * 100)}%`;
+    }
+
+    function clampDdayCropOffsets() {
+      if (!ddCropImg) return;
+      const iw = ddCropImg.naturalWidth;
+      const ih = ddCropImg.naturalHeight;
+      const baseScale = ddCropFitMode === 'cover'
+        ? Math.max(1 / iw, 1 / ih)
+        : Math.min(1 / iw, 1 / ih);
+      const dwNorm = iw * baseScale * ddCropScale;
+      const dhNorm = ih * baseScale * ddCropScale;
+      const maxX = Math.abs(dwNorm - 1) / 2;
+      const maxY = Math.abs(dhNorm - 1) / 2;
+      ddCropOffsetX = Math.max(-maxX, Math.min(maxX, ddCropOffsetX));
+      ddCropOffsetY = Math.max(-maxY, Math.min(maxY, ddCropOffsetY));
+    }
+
+    // 미리보기와 최종 저장에 완전히 동일한 공식을 사용해 위치 오차 0% 보장
+    function drawDdayCropToCanvas(ctx, size) {
+      if (!ddCropImg) return;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.clearRect(0, 0, size, size);
+
+      if (ddCropFitMode === 'contain' && ddCropBlurCanvas) {
+        ctx.drawImage(ddCropBlurCanvas, 0, 0, size, size);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+        ctx.fillRect(0, 0, size, size);
+      } else {
+        ctx.fillStyle = '#0A0A0C';
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      const iw = ddCropImg.naturalWidth;
+      const ih = ddCropImg.naturalHeight;
+      const baseScale = ddCropFitMode === 'cover'
+        ? Math.max(1 / iw, 1 / ih)
+        : Math.min(1 / iw, 1 / ih);
+      const dw = iw * baseScale * ddCropScale * size;
+      const dh = ih * baseScale * ddCropScale * size;
+      const dx = (size - dw) / 2 + ddCropOffsetX * size;
+      const dy = (size - dh) / 2 + ddCropOffsetY * size;
+
+      ctx.drawImage(ddCropImg, dx, dy, dw, dh);
+    }
+
+    function renderDdayCropPreview() {
+      const cvs = document.getElementById('dd-crop-canvas');
+      if (!cvs || !ddCropImg) return;
+      clampDdayCropOffsets();
+      drawDdayCropToCanvas(cvs.getContext('2d'), cvs.width);
+    }
+
+    function initDdayCropEvents() {
+      if (ddCropEventsBound) return;
+      const stage = document.getElementById('dd-crop-stage');
+      if (!stage) return;
+      ddCropEventsBound = true;
+
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let pinchStartDist = 0;
+      let pinchStartScale = 1;
+
+      function getTouchDist(t1, t2) {
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      }
+
+      stage.addEventListener('mousedown', (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const rect = stage.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        ddCropOffsetX += (e.clientX - lastX) / rect.width;
+        ddCropOffsetY += (e.clientY - lastY) / rect.height;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        renderDdayCropPreview();
+      });
+      window.addEventListener('mouseup', () => { dragging = false; });
+
+      stage.addEventListener('touchstart', (e) => {
+        if (e.cancelable) e.preventDefault();
+        if (e.touches.length === 1) {
+          dragging = true;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          dragging = false;
+          pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+          pinchStartScale = ddCropScale;
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchmove', (e) => {
+        if (e.cancelable) e.preventDefault();
+        const rect = stage.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        if (e.touches.length === 1 && dragging) {
+          ddCropOffsetX += (e.touches[0].clientX - lastX) / rect.width;
+          ddCropOffsetY += (e.touches[0].clientY - lastY) / rect.height;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          renderDdayCropPreview();
+        } else if (e.touches.length === 2 && pinchStartDist > 0) {
+          const dist = getTouchDist(e.touches[0], e.touches[1]);
+          ddCropScale = Math.max(1, Math.min(3, pinchStartScale * (dist / pinchStartDist)));
+          clampDdayCropOffsets();
+          updateDdayCropControlsUI();
+          renderDdayCropPreview();
+        }
+      }, { passive: false });
+
+      stage.addEventListener('touchend', (e) => {
+        if (e.touches.length === 1) {
+          dragging = true;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          pinchStartDist = 0;
+        } else if (e.touches.length === 0) {
+          dragging = false;
+          pinchStartDist = 0;
+        }
+      });
+    }
+
+    function confirmDdayCrop() {
+      if (!ddCropImg) return;
+      const MAX_PHOTO_CHARS = 95000;
+      const maxOrig = Math.max(ddCropImg.naturalWidth, ddCropImg.naturalHeight);
+      const sizes = [800, 680, 560];
+      const qualities = [0.92, 0.85, 0.78, 0.70];
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1;
+      canvas.height = 1;
+      const mime = canvas.toDataURL('image/webp').startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+
+      let bestDataUrl = '';
+      outer:
+      for (const size of sizes) {
+        const targetSize = Math.min(size, maxOrig);
+        canvas.width = targetSize;
+        canvas.height = targetSize;
+        drawDdayCropToCanvas(canvas.getContext('2d'), targetSize);
+
+        for (const q of qualities) {
+          const dataUrl = canvas.toDataURL(mime, q);
+          bestDataUrl = dataUrl;
+          if (dataUrl.length <= MAX_PHOTO_CHARS) {
+            break outer;
+          }
+        }
+      }
+
+      tempDdayBgDataUrl = bestDataUrl;
+      const preview = document.getElementById('dd-bg-preview');
+      if (preview) {
+        preview.style.backgroundImage = `url('${tempDdayBgDataUrl}')`;
+        preview.innerHTML = '';
+      }
+      closeDdayCropModal();
+      showToast(`배경 사진 적용 완료 (${Math.round(bestDataUrl.length / 1024)}KB)`);
     }
 
     function clearTempDdayBg() {
