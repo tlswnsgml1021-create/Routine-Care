@@ -819,10 +819,8 @@
           로그인
         </button>
 
-        <button onclick="openAiBriefingModal()" title="AI 5개 탭 종합 브리핑" class="p-2 rounded-xl t-card t-card-hover border t-accent-text hover:opacity-100 transition flex items-center justify-center">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
-          </svg>
+       <button onclick="openAiBriefingModal()" title="AI 브리핑 및 기본 설정" class="h-[34px] px-2.5 rounded-xl t-card t-card-hover border t-accent-text hover:opacity-100 transition flex items-center justify-center">
+          <span class="text-[11.5px] font-black tracking-[0.08em] leading-none">AI</span>
         </button>
         
         <button onclick="triggerWidgetRefresh()" title="아이폰 위젯 즉시 갱신" class="p-2 rounded-xl t-card t-card-hover border t-muted hover:opacity-100 transition">
@@ -5126,8 +5124,47 @@
     /* =========================================================================
        AI 5-TAB SCANNER & BRIEFING MODAL
     ========================================================================= */
+    /* =========================================================================
+       AI 5-TAB SCANNER, CUSTOM PROFILE & LETTER BRIEFING MODAL
+    ========================================================================= */
+    const AI_PROFILE_STORAGE_KEY = 'daylog_ai_profile_v1';
     let aiBriefingTone = localStorage.getItem('daylog_ai_tone') || 'friend';
     let lastAiBriefingText = '';
+    let aiModalActiveView = 'briefing'; // 'briefing' | 'settings'
+    let aiProfileCloudSynced = false;
+
+    function getLocalAiProfile() {
+      try {
+        const raw = localStorage.getItem(AI_PROFILE_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          aboutMe: parsed.aboutMe || '',
+          toneStyle: parsed.toneStyle || '',
+          requirements: parsed.requirements || ''
+        };
+      } catch (e) {
+        return { aboutMe: '', toneStyle: '', requirements: '' };
+      }
+    }
+
+    let cachedAiProfile = getLocalAiProfile();
+
+    async function syncAiProfileFromCloud() {
+      if (!currentUser || aiProfileCloudSynced) return;
+      try {
+        const snap = await db.collection('users').doc(currentUser.uid).get();
+        if (snap.exists && snap.data().aiProfile) {
+          const cp = snap.data().aiProfile;
+          cachedAiProfile = {
+            aboutMe: cp.aboutMe || '',
+            toneStyle: cp.toneStyle || '',
+            requirements: cp.requirements || ''
+          };
+          localStorage.setItem(AI_PROFILE_STORAGE_KEY, JSON.stringify(cachedAiProfile));
+        }
+        aiProfileCloudSynced = true;
+      } catch (e) {}
+    }
 
     function stripHtmlToPlain(html, maxLen = 500) {
       if (!html) return '';
@@ -5144,17 +5181,14 @@
       const todayIdx = getMondayIndex(todayDate);
       const ymKey = todayStr.slice(0, 7);
 
-      // 1. 이번 달 목표 메모
       const memoText = stripHtmlToPlain((st.memos && st.memos[ymKey]) || '', 500);
 
-      // 2. 시간표 (오늘 + 주간 밀도)
       const ttEvents = (getActivePreset() && getActivePreset().events) || [];
       const todayTT = ttEvents
         .filter(ev => Array.isArray(ev.days) && ev.days.includes(todayIdx))
         .sort((a, b) => a.start.localeCompare(b.start))
         .map(ev => `${ev.start}~${ev.end} ${ev.title}${ev.location ? `(${ev.location})` : ''}`);
 
-      // 3. 캘린더 (오늘 일정·할 일 + 앞으로 3일 일정)
       const todayEvents = getEventsForDate(todayStr).map(ev => ev.allDay ? `[종일] ${ev.title}` : `${ev.start} ${ev.title}`);
       const todayTodos = (st.calendar && st.calendar.todos || []).filter(t => t.date === todayStr);
       const doneTodos = todayTodos.filter(t => t.done).map(t => t.text);
@@ -5171,7 +5205,6 @@
         }
       }
 
-      // 4. 습관·루틴 (최근 7일 달성 추이)
       const hbItems = (st.habits && st.habits.items) || [];
       const hbLogs = (st.habits && st.habits.logs) || {};
       const habitStats = hbItems.map(h => {
@@ -5194,7 +5227,6 @@
         };
       });
 
-      // 5. 디데이
       const ddays = (st.ddays || []).slice(0, 8).map(item => {
         const info = calcDdayInfo(item);
         return `${item.title} (${info.badge}, ${item.date})`;
@@ -5219,38 +5251,91 @@
       };
     }
 
-    function openAiBriefingModal() {
+    async function openAiBriefingModal(view = 'briefing') {
       triggerHaptic();
-      const tones = [
-        { id: 'friend', label: '🤝 친한 친구' },
-        { id: 'coach', label: '🎯 냉철한 코치' },
-        { id: 'brief', label: '⚡ 초간단 요약' }
-      ];
+      aiModalActiveView = view;
+      if (!aiProfileCloudSynced && currentUser) {
+        await syncAiProfileFromCloud();
+      }
+      renderAiBriefingModal();
+    }
 
-      openModal('✨ DAYLOG AI 브리핑', `
-        <div class="space-y-3.5">
-          <div class="grid grid-cols-3 gap-1.5 t-sub p-1 rounded-2xl border">
-            ${tones.map(t => `
-              <button type="button" onclick="setAiBriefingTone('${t.id}')"
-                class="py-1.5 rounded-xl text-[11px] font-bold transition ${aiBriefingTone === t.id ? 't-accent-bg shadow-sm' : 't-muted'}">
-                ${t.label}
-              </button>
-            `).join('')}
+    function renderAiBriefingModal() {
+      const p = cachedAiProfile || getLocalAiProfile();
+      const hasCustomProfile = !!(p.aboutMe || p.toneStyle || p.requirements);
+
+      const topTabs = `
+        <div class="grid grid-cols-2 gap-1.5 t-sub p-1 rounded-2xl border">
+          <button type="button" onclick="aiModalActiveView='briefing'; renderAiBriefingModal()"
+            class="py-1.5 rounded-xl text-xs font-bold transition ${aiModalActiveView === 'briefing' ? 't-accent-bg shadow-sm' : 't-muted'}">
+            ✉️ AI 편지
+          </button>
+          <button type="button" onclick="aiModalActiveView='settings'; renderAiBriefingModal()"
+            class="py-1.5 rounded-xl text-xs font-bold transition ${aiModalActiveView === 'settings' ? 't-accent-bg shadow-sm' : 't-muted'}">
+            ⚙️ 기본 설정${hasCustomProfile ? ' · 적용중' : ''}
+          </button>
+        </div>
+      `;
+
+      if (aiModalActiveView === 'settings') {
+        openModal('DAYLOG AI', `
+          <div class="space-y-3.5 max-h-[72vh] overflow-y-auto pr-0.5">
+            ${topTabs}
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold t-text">👤 나에 대한 기본 정보</label>
+              <textarea id="ai-prof-about" rows="3" placeholder="예: 내 이름은 준희야. 지금 군 복무 중이고 전역 후 복학이랑 취업을 준비하고 있어."
+                class="w-full t-input border rounded-2xl p-3 text-xs leading-relaxed focus:outline-none resize-none">${escapeHtml(p.aboutMe)}</textarea>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-xs font-bold t-text">🗣️ 말투 · 페르소나</label>
+                <div class="flex gap-1">
+                  <button type="button" onclick="fillAiTonePreset('friend')" class="px-2 py-0.5 rounded-lg t-sub border text-[10px] font-semibold t-text-sub">친한 친구</button>
+                  <button type="button" onclick="fillAiTonePreset('coach')" class="px-2 py-0.5 rounded-lg t-sub border text-[10px] font-semibold t-text-sub">냉철한 코치</button>
+                  <button type="button" onclick="fillAiTonePreset('brief')" class="px-2 py-0.5 rounded-lg t-sub border text-[10px] font-semibold t-text-sub">담백한 비서</button>
+                </div>
+              </div>
+              <textarea id="ai-prof-tone" rows="2" placeholder="예: 내 이름을 부르면서 둘도 없는 친구가 상담하듯 따뜻하고 정겹게 반말로 말해줘."
+                class="w-full t-input border rounded-2xl p-3 text-xs leading-relaxed focus:outline-none resize-none">${escapeHtml(p.toneStyle)}</textarea>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold t-text">📌 요구사항 · 피드백 원칙</label>
+              <textarea id="ai-prof-req" rows="3" placeholder="예: 아부하는 말은 빼고 데이터 근거로 솔직하게 말해줘. 일정이 빡세면 쉬어가라고 챙겨줘."
+                class="w-full t-input border rounded-2xl p-3 text-xs leading-relaxed focus:outline-none resize-none">${escapeHtml(p.requirements)}</textarea>
+            </div>
+
+            <button type="button" onclick="saveAiProfileSettings()" class="w-full py-2.5 rounded-xl t-accent-bg text-xs font-bold shadow-sm transition">
+              AI 기본 설정 저장하기
+            </button>
           </div>
+        `);
+        return;
+      }
 
-          <div id="ai-briefing-result" class="t-sub border rounded-2xl p-4 min-h-[170px] max-h-[46vh] overflow-y-auto text-[13px] leading-relaxed t-text whitespace-pre-line">
+      openModal('DAYLOG AI', `
+        <div class="space-y-3.5">
+          ${topTabs}
+
+          <div id="ai-briefing-result" class="t-sub border rounded-2xl p-4 min-h-[190px] max-h-[48vh] overflow-y-auto text-[13px] leading-[1.75] t-text whitespace-pre-line">
             ${lastAiBriefingText
               ? escapeHtml(lastAiBriefingText)
-              : `<div class="py-8 text-center space-y-1.5">
-                  <div class="text-2xl">✨</div>
-                  <div class="text-xs font-bold t-text">5개 탭을 한 번에 스캔해 드릴게요</div>
-                  <div class="text-[11px] t-muted">목표 메모 · 시간표 · 일정/할 일 · 최근 7일 루틴 · 디데이</div>
+              : `<div class="py-8 text-center space-y-2">
+                  <div class="inline-flex items-center justify-center w-10 h-10 rounded-2xl t-card border text-xs font-black tracking-widest t-accent-text">AI</div>
+                  <div class="text-xs font-bold t-text">5개 탭을 읽고 한 통의 편지로 정리해 드려요</div>
+                  <div class="text-[11px] t-muted leading-relaxed">
+                    ${hasCustomProfile
+                      ? '저장해 둔 내 기본 정보와 말투 설정이 자동 반영됩니다.'
+                      : '상단 [기본 설정]에서 내 정보와 말투를 등록해 두면 더 딱 맞게 말해줘요.'}
+                  </div>
                 </div>`}
           </div>
 
           <div class="flex gap-2">
             <button type="button" id="ai-run-btn" onclick="requestAiBriefing()" class="flex-1 py-2.5 rounded-xl t-accent-bg text-xs font-bold transition">
-              ${lastAiBriefingText ? '🔄 다시 분석하기' : '✨ 지금 5개 탭 분석하기'}
+              ${lastAiBriefingText ? '🔄 새 편지 받기' : '✉️ 오늘의 편지 받기'}
             </button>
             <button type="button" onclick="copyAiSnapshot()" title="제미나이·GPT·클로드에 바로 붙여넣기용 데이터 복사" class="px-3.5 py-2.5 rounded-xl t-input t-card-hover border text-xs font-semibold t-text-sub transition shrink-0">
               📋 AI용 복사
@@ -5260,10 +5345,38 @@
       `);
     }
 
-    function setAiBriefingTone(tone) {
-      aiBriefingTone = tone;
-      localStorage.setItem('daylog_ai_tone', tone);
-      openAiBriefingModal();
+    function fillAiTonePreset(presetId) {
+      const presets = {
+        friend: '내 이름을 부르면서 둘도 없는 친한 친구가 편지 쓰듯 따뜻하고 정겹게 반말로 말해줘. 아부는 빼고 솔직하게 조언해.',
+        coach: '냉정하고 정확한 퍼포먼스 코치처럼 핵심 문제와 실행 전략을 자연스러운 해요체 편지로 짚어줘.',
+        brief: '군더더기 없이 담백하고 차분한 비서처럼 오늘 꼭 챙길 흐름만 짧고 부드럽게 정리해 줘.'
+      };
+      const el = document.getElementById('ai-prof-tone');
+      if (el && presets[presetId]) el.value = presets[presetId];
+    }
+
+    async function saveAiProfileSettings() {
+      const nextProfile = {
+        aboutMe: (document.getElementById('ai-prof-about')?.value || '').trim(),
+        toneStyle: (document.getElementById('ai-prof-tone')?.value || '').trim(),
+        requirements: (document.getElementById('ai-prof-req')?.value || '').trim()
+      };
+      cachedAiProfile = nextProfile;
+      localStorage.setItem(AI_PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+
+      if (currentUser) {
+        try {
+          await db.collection('users').doc(currentUser.uid).set({
+            aiProfile: nextProfile
+          }, { merge: true });
+        } catch (err) {
+          console.error('AI profile cloud save error:', err);
+        }
+      }
+
+      aiModalActiveView = 'briefing';
+      renderAiBriefingModal();
+      showToast('AI 기본 설정이 저장되었습니다.');
     }
 
     async function requestAiBriefing() {
@@ -5273,9 +5386,9 @@
       }
       const box = document.getElementById('ai-briefing-result');
       const btn = document.getElementById('ai-run-btn');
-      if (btn) { btn.disabled = true; btn.textContent = '분석 중...'; }
+      if (btn) { btn.disabled = true; btn.textContent = '편지 쓰는 중...'; }
       if (box) {
-        box.innerHTML = `<div class="py-10 text-center text-xs t-muted animate-pulse">5개 탭의 기록을 스캔하고 피드백을 정리하는 중...</div>`;
+        box.innerHTML = `<div class="py-12 text-center text-xs t-muted animate-pulse">5개 탭의 기록을 읽고 편지를 작성하는 중...</div>`;
       }
 
       try {
@@ -5287,7 +5400,11 @@
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${idToken}`
           },
-          body: JSON.stringify({ snapshot, tone: aiBriefingTone })
+          body: JSON.stringify({
+            snapshot,
+            tone: aiBriefingTone,
+            aiProfile: cachedAiProfile
+          })
         });
         const json = await res.json();
         if (!res.ok || !json.ok) {
@@ -5295,18 +5412,25 @@
         }
         lastAiBriefingText = json.reply || '';
         if (box) box.textContent = lastAiBriefingText;
-        if (btn) { btn.disabled = false; btn.textContent = '🔄 다시 분석하기'; }
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 새 편지 받기'; }
       } catch (err) {
         if (box) box.innerHTML = `<div class="text-xs text-red-400 leading-relaxed">분석 실패: ${escapeHtml(err.message)}</div>`;
-        if (btn) { btn.disabled = false; btn.textContent = '✨ 다시 시도하기'; }
+        if (btn) { btn.disabled = false; btn.textContent = '✉️ 다시 시도하기'; }
       }
     }
 
     function copyAiSnapshot() {
       const snapshot = buildAiScanPayload();
-      const text = `아래는 내 DAYLOG 앱의 최신 기록이야. 이걸 보고 오늘 일정 요약이랑 컨디션·루틴 피드백을 해줘:\n\n${JSON.stringify(snapshot, null, 2)}`;
+      const p = cachedAiProfile || getLocalAiProfile();
+      const profileBlock = [
+        p.aboutMe ? `- 나에 대한 정보: ${p.aboutMe}` : '',
+        p.toneStyle ? `- 말투: ${p.toneStyle}` : '',
+        p.requirements ? `- 요구사항: ${p.requirements}` : ''
+      ].filter(Boolean).join('\n');
+
+      const text = `아래는 내 DAYLOG 앱의 최신 5개 탭 기록이야. 항목별로 끊지 말고 하나의 편지처럼 부드럽게 요약과 피드백을 써줘.${profileBlock ? `\n\n[내 기본 설정]\n${profileBlock}` : ''}\n\n[DAYLOG 데이터]\n${JSON.stringify(snapshot, null, 2)}`;
       navigator.clipboard.writeText(text).then(() => {
-        showToast('AI용 5개 탭 데이터가 복사됐어요! 제미나이·GPT·클로드에 바로 붙여넣어 보세요.');
+        showToast('내 설정과 5개 탭 데이터가 복사됐어요! 원하는 AI에 바로 붙여넣어 보세요.');
       }).catch(() => {
         showToast('복사에 실패했습니다. 다시 시도해 주세요.');
       });
