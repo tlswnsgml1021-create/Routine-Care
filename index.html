@@ -3877,7 +3877,64 @@
         return;
       }
 
-      // ================= D-DAY LONG-PRESS REORDER & QUICK DELETE =================
+      if (ddayViewMode === 'grid') {
+        container.innerHTML = `<div class="grid grid-cols-2 gap-3">${filtered.map(item => {
+          const info = calcDdayInfo(item);
+          const bgSrc = getDdayPhotoSrc(item);
+          const hasBg = !!bgSrc;
+          const cardStyle = hasBg
+            ? `background-image: linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.16) 45%, rgba(0,0,0,0.78) 100%), url('${bgSrc}'); background-size: cover; background-position: center; border-color: ${item.color}88;`
+            : `background: linear-gradient(155deg, ${item.color}24 0%, var(--bg-card) 75%); border-color: ${item.color}55;`;
+          return `
+            <div data-dday-id="${item.id}"
+              onclick="if(!ddayJustLongPressed) openDdayDetailModal('${item.id}')"
+              ontouchstart="startDdayDrag(event, '${item.id}', this)"
+              onmousedown="startDdayDrag(event, '${item.id}', this)"
+              class="dday-card select-none aspect-square relative rounded-2xl p-4 border cursor-pointer flex flex-col justify-between overflow-hidden transition hover:brightness-105" style="${cardStyle}">
+              <div>
+                <div class="flex items-start justify-between gap-1">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-lg leading-none drop-shadow">${item.emoji || '✨'}</span>
+                    <span class="text-[13px] font-bold truncate ${hasBg ? 'text-white drop-shadow' : 't-text'}">${escapeHtml(item.title)}</span>
+                  </div>
+                  ${item.pinned ? `<span class="text-[11px] drop-shadow">📌</span>` : ''}
+                </div>
+                <div class="text-[11px] mt-1 ${hasBg ? 'text-white/80 drop-shadow' : 't-muted'}">${info.dateFmt}</div>
+              </div>
+              <div class="pt-2 flex items-end justify-between gap-1">
+                <span class="text-[11px] font-medium truncate ${hasBg ? 'text-white/85 drop-shadow' : 't-muted'}">${info.subText}</span>
+                <span class="text-2xl font-black tracking-tight shrink-0 leading-none ${hasBg ? 'text-white drop-shadow-md' : ''}" style="${hasBg ? '' : `color:${item.color}`}">${info.badge}</span>
+              </div>
+            </div>`;
+        }).join('')}</div>`;
+      } else {
+        container.innerHTML = `<div class="space-y-2">${filtered.map(item => {
+          const info = calcDdayInfo(item);
+          const bgSrc = getDdayPhotoSrc(item);
+          const hasBg = !!bgSrc;
+          const rowStyle = hasBg
+            ? `background-image: linear-gradient(90deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0.72) 100%), url('${bgSrc}'); background-size: cover; background-position: center; border-left: 4px solid ${item.color};`
+            : `border-left: 4px solid ${item.color};`;
+          return `
+            <div data-dday-id="${item.id}"
+              onclick="if(!ddayJustLongPressed) openDdayDetailModal('${item.id}')"
+              ontouchstart="startDdayDrag(event, '${item.id}', this)"
+              onmousedown="startDdayDrag(event, '${item.id}', this)"
+              class="dday-card select-none t-card t-card-hover border rounded-2xl px-3.5 py-3.5 flex items-center justify-between gap-3 cursor-pointer transition overflow-hidden" style="${rowStyle}">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background-color:${hasBg ? 'rgba(255,255,255,0.16)' : item.color + '22'}">${item.emoji || '✨'}</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold truncate ${hasBg ? 'text-white drop-shadow' : 't-text'}">${item.pinned ? '📌 ' : ''}${escapeHtml(item.title)}</div>
+                  <div class="text-[11px] ${hasBg ? 'text-white/80 drop-shadow' : 't-muted'}">${info.dateFmt} · ${info.subText}</div>
+                </div>
+              </div>
+              <div class="text-lg font-black tracking-tight shrink-0 ${hasBg ? 'text-white drop-shadow' : ''}" style="${hasBg ? '' : `color:${item.color}`}">${info.badge}</div>
+            </div>`;
+        }).join('')}</div>`;
+      }
+    }
+
+    // ================= D-DAY LONG-PRESS REORDER & QUICK DELETE =================
     let ddayJustLongPressed = false;
     let ddayActiveDragCleanup = null;
 
@@ -3906,7 +3963,6 @@
         cardEl.style.transform = 'scale(0.97)';
         if (navigator.vibrate) navigator.vibrate(18);
 
-        // 플로팅 고스트 블록 생성 (iOS 드래그 시 화면 밖/클리핑 방지)
         ghostEl = cardEl.cloneNode(true);
         ghostEl.style.position = 'fixed';
         ghostEl.style.left = `${cardRect.left}px`;
@@ -4005,6 +4061,7 @@
           const fromIdx = list.findIndex(x => x.id === itemId);
           const toIdx = list.findIndex(x => x.id === dropTarget);
           if (fromIdx >= 0 && toIdx >= 0) {
+            list[fromIdx].pinned = !!list[toIdx].pinned;
             const [movedItem] = list.splice(fromIdx, 1);
             list.splice(toIdx, 0, movedItem);
             saveState(true);
@@ -4056,102 +4113,6 @@
           </div>
         </div>
       `);
-    }
-
-      function cleanup() {
-        clearTimeout(timer);
-        clearHighlights();
-        cardEl.style.transform = '';
-        cardEl.style.zIndex = '';
-        cardEl.style.boxShadow = '';
-        if (pillEl) { pillEl.remove(); pillEl = null; }
-        window.removeEventListener('touchmove', onMove, { passive: false });
-        window.removeEventListener('touchend', onEnd);
-        window.removeEventListener('touchcancel', onEnd);
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('mouseup', onEnd);
-      }
-
-      window.addEventListener('touchmove', onMove, { passive: false });
-      window.addEventListener('touchend', onEnd);
-      window.addEventListener('touchcancel', onEnd);
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onEnd);
-    }
-
-    function openDdayQuickDeleteModal(id) {
-      const item = (ownState.ddays || []).find(x => x.id === id);
-      if (!item) return;
-      openModal('디데이 삭제', `
-        <div class="space-y-4">
-          <div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-center space-y-1">
-            <div class="text-2xl">${item.emoji || '✨'}</div>
-            <div class="text-sm font-bold t-text">${escapeHtml(item.title)}</div>
-            <div class="text-xs text-red-400">이 디데이를 삭제할까요?</div>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl t-input border text-xs font-semibold t-text-sub">취소</button>
-            <button onclick="deleteDdayItem('${item.id}')" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-semibold">삭제하기</button>
-          </div>
-        </div>
-      `);
-    }
-
-     if (ddayViewMode === 'grid') {
-        container.innerHTML = `<div class="grid grid-cols-2 gap-3">${filtered.map(item => {
-          const info = calcDdayInfo(item);
-          const bgSrc = getDdayPhotoSrc(item);
-          const hasBg = !!bgSrc;
-          const cardStyle = hasBg
-            ? `background-image: linear-gradient(180deg, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.16) 45%, rgba(0,0,0,0.78) 100%), url('${bgSrc}'); background-size: cover; background-position: center; border-color: ${item.color}88;`
-            : `background: linear-gradient(155deg, ${item.color}24 0%, var(--bg-card) 75%); border-color: ${item.color}55;`;
-          return `
-            <div data-dday-id="${item.id}"
-              onclick="if(!ddayJustLongPressed) openDdayDetailModal('${item.id}')"
-              ontouchstart="startDdayDrag(event, '${item.id}', this)"
-              onmousedown="startDdayDrag(event, '${item.id}', this)"
-              class="dday-card select-none aspect-square relative rounded-2xl p-4 border cursor-pointer flex flex-col justify-between overflow-hidden transition hover:brightness-105" style="${cardStyle}">
-              <div>
-                <div class="flex items-start justify-between gap-1">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-lg leading-none drop-shadow">${item.emoji || '✨'}</span>
-                    <span class="text-[13px] font-bold truncate ${hasBg ? 'text-white drop-shadow' : 't-text'}">${escapeHtml(item.title)}</span>
-                  </div>
-                  ${item.pinned ? `<span class="text-[11px] drop-shadow">📌</span>` : ''}
-                </div>
-                <div class="text-[11px] mt-1 ${hasBg ? 'text-white/80 drop-shadow' : 't-muted'}">${info.dateFmt}</div>
-              </div>
-              <div class="pt-2 flex items-end justify-between gap-1">
-                <span class="text-[11px] font-medium truncate ${hasBg ? 'text-white/85 drop-shadow' : 't-muted'}">${info.subText}</span>
-                <span class="text-2xl font-black tracking-tight shrink-0 leading-none ${hasBg ? 'text-white drop-shadow-md' : ''}" style="${hasBg ? '' : `color:${item.color}`}">${info.badge}</span>
-              </div>
-            </div>`;
-        }).join('')}</div>`;
-      } else {
-        container.innerHTML = `<div class="space-y-2">${filtered.map(item => {
-          const info = calcDdayInfo(item);
-          const bgSrc = getDdayPhotoSrc(item);
-          const hasBg = !!bgSrc;
-          const rowStyle = hasBg
-            ? `background-image: linear-gradient(90deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0.72) 100%), url('${bgSrc}'); background-size: cover; background-position: center; border-left: 4px solid ${item.color};`
-            : `border-left: 4px solid ${item.color};`;
-          return `
-            <div data-dday-id="${item.id}"
-              onclick="if(!ddayJustLongPressed) openDdayDetailModal('${item.id}')"
-              ontouchstart="startDdayDrag(event, '${item.id}', this)"
-              onmousedown="startDdayDrag(event, '${item.id}', this)"
-              class="dday-card select-none t-card t-card-hover border rounded-2xl px-3.5 py-3.5 flex items-center justify-between gap-3 cursor-pointer transition overflow-hidden" style="${rowStyle}">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background-color:${hasBg ? 'rgba(255,255,255,0.16)' : item.color + '22'}">${item.emoji || '✨'}</div>
-                <div class="min-w-0">
-                  <div class="text-sm font-bold truncate ${hasBg ? 'text-white drop-shadow' : 't-text'}">${item.pinned ? '📌 ' : ''}${escapeHtml(item.title)}</div>
-                  <div class="text-[11px] ${hasBg ? 'text-white/80 drop-shadow' : 't-muted'}">${info.dateFmt} · ${info.subText}</div>
-                </div>
-              </div>
-              <div class="text-lg font-black tracking-tight shrink-0 ${hasBg ? 'text-white drop-shadow' : ''}" style="${hasBg ? '' : `color:${item.color}`}">${info.badge}</div>
-            </div>`;
-        }).join('')}</div>`;
-      }
     }
 
     function openDdayPresetPicker() {
