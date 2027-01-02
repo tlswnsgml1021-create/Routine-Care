@@ -819,6 +819,12 @@
           로그인
         </button>
 
+        <button onclick="openAiBriefingModal()" title="AI 5개 탭 종합 브리핑" class="p-2 rounded-xl t-card t-card-hover border t-accent-text hover:opacity-100 transition flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+          </svg>
+        </button>
+        
         <button onclick="triggerWidgetRefresh()" title="아이폰 위젯 즉시 갱신" class="p-2 rounded-xl t-card t-card-hover border t-muted hover:opacity-100 transition">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -5115,6 +5121,195 @@
           ` : ''}
         </div>
       `);
+    }
+
+    /* =========================================================================
+       AI 5-TAB SCANNER & BRIEFING MODAL
+    ========================================================================= */
+    let aiBriefingTone = localStorage.getItem('daylog_ai_tone') || 'friend';
+    let lastAiBriefingText = '';
+
+    function stripHtmlToPlain(html, maxLen = 500) {
+      if (!html) return '';
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      const text = (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+      return text.length > maxLen ? text.slice(0, maxLen) + '...' : text;
+    }
+
+    function buildAiScanPayload() {
+      const st = getViewState();
+      const todayStr = getTodayStr();
+      const todayDate = parseDateStr(todayStr);
+      const todayIdx = getMondayIndex(todayDate);
+      const ymKey = todayStr.slice(0, 7);
+
+      // 1. 이번 달 목표 메모
+      const memoText = stripHtmlToPlain((st.memos && st.memos[ymKey]) || '', 500);
+
+      // 2. 시간표 (오늘 + 주간 밀도)
+      const ttEvents = (getActivePreset() && getActivePreset().events) || [];
+      const todayTT = ttEvents
+        .filter(ev => Array.isArray(ev.days) && ev.days.includes(todayIdx))
+        .sort((a, b) => a.start.localeCompare(b.start))
+        .map(ev => `${ev.start}~${ev.end} ${ev.title}${ev.location ? `(${ev.location})` : ''}`);
+
+      // 3. 캘린더 (오늘 일정·할 일 + 앞으로 3일 일정)
+      const todayEvents = getEventsForDate(todayStr).map(ev => ev.allDay ? `[종일] ${ev.title}` : `${ev.start} ${ev.title}`);
+      const todayTodos = (st.calendar && st.calendar.todos || []).filter(t => t.date === todayStr);
+      const doneTodos = todayTodos.filter(t => t.done).map(t => t.text);
+      const remTodos = todayTodos.filter(t => !t.done).map(t => t.text);
+
+      const upcomingEvents = [];
+      for (let i = 1; i <= 3; i++) {
+        const dt = new Date(todayDate);
+        dt.setDate(todayDate.getDate() + i);
+        const dStr = formatDateStr(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+        const evs = getEventsForDate(dStr);
+        if (evs.length > 0) {
+          upcomingEvents.push(`${dStr}(${getKoreanWeekday(dStr)}): ${evs.map(e => e.title).join(', ')}`);
+        }
+      }
+
+      // 4. 습관·루틴 (최근 7일 달성 추이)
+      const hbItems = (st.habits && st.habits.items) || [];
+      const hbLogs = (st.habits && st.habits.logs) || {};
+      const habitStats = hbItems.map(h => {
+        let scheduled = 0;
+        let completed = 0;
+        for (let i = 0; i < 7; i++) {
+          const dt = new Date(todayDate);
+          dt.setDate(todayDate.getDate() - i);
+          if (h.days.includes(getMondayIndex(dt))) {
+            scheduled++;
+            const dStr = formatDateStr(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+            if ((hbLogs[dStr] || []).includes(h.id)) completed++;
+          }
+        }
+        const todayDone = (hbLogs[todayStr] || []).includes(h.id);
+        return {
+          name: h.name,
+          last7Days: `${completed}/${scheduled}`,
+          todayDone
+        };
+      });
+
+      // 5. 디데이
+      const ddays = (st.ddays || []).slice(0, 8).map(item => {
+        const info = calcDdayInfo(item);
+        return `${item.title} (${info.badge}, ${item.date})`;
+      });
+
+      return {
+        today: `${todayStr} (${DAYS_KO[todayIdx]}요일)`,
+        monthlyGoalMemo: memoText || '작성된 목표 메모 없음',
+        timetable: {
+          todayCount: todayTT.length,
+          weeklyTotalBlocks: ttEvents.reduce((acc, ev) => acc + (ev.days ? ev.days.length : 0), 0),
+          todayItems: todayTT
+        },
+        calendar: {
+          todayEvents,
+          upcoming3Days: upcomingEvents,
+          todayTodosDone: doneTodos,
+          todayTodosRemaining: remTodos
+        },
+        habitsLast7Days: habitStats,
+        ddays
+      };
+    }
+
+    function openAiBriefingModal() {
+      triggerHaptic();
+      const tones = [
+        { id: 'friend', label: '🤝 친한 친구' },
+        { id: 'coach', label: '🎯 냉철한 코치' },
+        { id: 'brief', label: '⚡ 초간단 요약' }
+      ];
+
+      openModal('✨ DAYLOG AI 브리핑', `
+        <div class="space-y-3.5">
+          <div class="grid grid-cols-3 gap-1.5 t-sub p-1 rounded-2xl border">
+            ${tones.map(t => `
+              <button type="button" onclick="setAiBriefingTone('${t.id}')"
+                class="py-1.5 rounded-xl text-[11px] font-bold transition ${aiBriefingTone === t.id ? 't-accent-bg shadow-sm' : 't-muted'}">
+                ${t.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="ai-briefing-result" class="t-sub border rounded-2xl p-4 min-h-[170px] max-h-[46vh] overflow-y-auto text-[13px] leading-relaxed t-text whitespace-pre-line">
+            ${lastAiBriefingText
+              ? escapeHtml(lastAiBriefingText)
+              : `<div class="py-8 text-center space-y-1.5">
+                  <div class="text-2xl">✨</div>
+                  <div class="text-xs font-bold t-text">5개 탭을 한 번에 스캔해 드릴게요</div>
+                  <div class="text-[11px] t-muted">목표 메모 · 시간표 · 일정/할 일 · 최근 7일 루틴 · 디데이</div>
+                </div>`}
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" id="ai-run-btn" onclick="requestAiBriefing()" class="flex-1 py-2.5 rounded-xl t-accent-bg text-xs font-bold transition">
+              ${lastAiBriefingText ? '🔄 다시 분석하기' : '✨ 지금 5개 탭 분석하기'}
+            </button>
+            <button type="button" onclick="copyAiSnapshot()" title="제미나이·GPT·클로드에 바로 붙여넣기용 데이터 복사" class="px-3.5 py-2.5 rounded-xl t-input t-card-hover border text-xs font-semibold t-text-sub transition shrink-0">
+              📋 AI용 복사
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function setAiBriefingTone(tone) {
+      aiBriefingTone = tone;
+      localStorage.setItem('daylog_ai_tone', tone);
+      openAiBriefingModal();
+    }
+
+    async function requestAiBriefing() {
+      if (!currentUser) {
+        showToast('먼저 구글 로그인을 해주세요.');
+        return;
+      }
+      const box = document.getElementById('ai-briefing-result');
+      const btn = document.getElementById('ai-run-btn');
+      if (btn) { btn.disabled = true; btn.textContent = '분석 중...'; }
+      if (box) {
+        box.innerHTML = `<div class="py-10 text-center text-xs t-muted animate-pulse">5개 탭의 기록을 스캔하고 피드백을 정리하는 중...</div>`;
+      }
+
+      try {
+        const idToken = await currentUser.getIdToken();
+        const snapshot = buildAiScanPayload();
+        const res = await fetch(`${WORKER_HUB_URL}/ai/briefing`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${idToken}`
+          },
+          body: JSON.stringify({ snapshot, tone: aiBriefingTone })
+        });
+        const json = await res.json();
+        if (!res.ok || !json.ok) {
+          throw new Error(json.error || `서버 오류 (${res.status})`);
+        }
+        lastAiBriefingText = json.reply || '';
+        if (box) box.textContent = lastAiBriefingText;
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 다시 분석하기'; }
+      } catch (err) {
+        if (box) box.innerHTML = `<div class="text-xs text-red-400 leading-relaxed">분석 실패: ${escapeHtml(err.message)}</div>`;
+        if (btn) { btn.disabled = false; btn.textContent = '✨ 다시 시도하기'; }
+      }
+    }
+
+    function copyAiSnapshot() {
+      const snapshot = buildAiScanPayload();
+      const text = `아래는 내 DAYLOG 앱의 최신 기록이야. 이걸 보고 오늘 일정 요약이랑 컨디션·루틴 피드백을 해줘:\n\n${JSON.stringify(snapshot, null, 2)}`;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('AI용 5개 탭 데이터가 복사됐어요! 제미나이·GPT·클로드에 바로 붙여넣어 보세요.');
+      }).catch(() => {
+        showToast('복사에 실패했습니다. 다시 시도해 주세요.');
+      });
     }
     
     function escapeHtml(str) {
