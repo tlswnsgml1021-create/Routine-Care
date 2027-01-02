@@ -422,6 +422,13 @@
       -webkit-user-select: none;
       -webkit-touch-callout: none;
     }
+
+    .dday-card {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    
     .tt-block-dragging {
       z-index: 35 !important;
       transform: scale(1.03);
@@ -3872,85 +3879,132 @@
 
       // ================= D-DAY LONG-PRESS REORDER & QUICK DELETE =================
     let ddayJustLongPressed = false;
+    let ddayActiveDragCleanup = null;
 
     function startDdayDrag(e, itemId, cardEl) {
       if (isFriendMode()) return;
       if (e.type === 'touchstart' && e.touches.length > 1) return;
+      if (ddayActiveDragCleanup) ddayActiveDragCleanup();
 
-      const startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
-      const startY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+      const isTouch = e.type === 'touchstart';
+      const startX = isTouch ? e.touches[0].clientX : e.clientX;
+      const startY = isTouch ? e.touches[0].clientY : e.clientY;
+      const cardRect = cardEl.getBoundingClientRect();
+
       let active = false;
       let targetId = null;
       let moved = false;
       let pillEl = null;
+      let ghostEl = null;
+      let lastX = startX;
+      let lastY = startY;
 
       const timer = setTimeout(() => {
         active = true;
-        cardEl.style.transform = 'scale(1.04)';
-        cardEl.style.zIndex = '40';
-        cardEl.style.boxShadow = '0 14px 28px rgba(0,0,0,0.4), 0 0 0 2px var(--accent)';
+        cardEl.style.touchAction = 'none';
+        cardEl.style.opacity = '0.35';
+        cardEl.style.transform = 'scale(0.97)';
         if (navigator.vibrate) navigator.vibrate(18);
+
+        // 플로팅 고스트 블록 생성 (iOS 드래그 시 화면 밖/클리핑 방지)
+        ghostEl = cardEl.cloneNode(true);
+        ghostEl.style.position = 'fixed';
+        ghostEl.style.left = `${cardRect.left}px`;
+        ghostEl.style.top = `${cardRect.top}px`;
+        ghostEl.style.width = `${cardRect.width}px`;
+        ghostEl.style.height = `${cardRect.height}px`;
+        ghostEl.style.zIndex = '115';
+        ghostEl.style.pointerEvents = 'none';
+        ghostEl.style.margin = '0';
+        ghostEl.style.transform = 'scale(1.05)';
+        ghostEl.style.boxShadow = '0 18px 36px rgba(0,0,0,0.45), 0 0 0 2px var(--accent)';
+        ghostEl.style.opacity = '0.96';
+        document.body.appendChild(ghostEl);
 
         pillEl = document.createElement('div');
         pillEl.className = 'fixed toast-safe-top left-1/2 -translate-x-1/2 z-[120] px-4 py-1.5 rounded-full t-accent-bg text-xs font-bold shadow-xl pointer-events-none whitespace-nowrap';
-        pillEl.textContent = '이동할 카드로 드래그 · 제자리에서 떼면 삭제';
+        pillEl.textContent = '다른 블록 위로 이동 · 제자리에서 떼면 삭제';
         document.body.appendChild(pillEl);
-      }, 350);
+      }, 340);
 
       function clearHighlights() {
         document.querySelectorAll('.dday-card').forEach(el => {
           el.style.outline = '';
-          el.style.opacity = '';
+          el.style.outlineOffset = '';
         });
       }
 
+      function findDropTarget(cx, cy) {
+        const cards = Array.from(document.querySelectorAll('.dday-card'));
+        for (const el of cards) {
+          const id = el.dataset.ddayId;
+          if (!id || id === itemId) continue;
+          const r = el.getBoundingClientRect();
+          if (cx >= r.left - 4 && cx <= r.right + 4 && cy >= r.top - 4 && cy <= r.bottom + 4) {
+            return id;
+          }
+        }
+        return null;
+      }
+
       function onMove(ev) {
-        const cx = ev.type === 'touchmove' ? ev.touches[0].clientX : ev.clientX;
-        const cy = ev.type === 'touchmove' ? ev.touches[0].clientY : ev.clientY;
+        const touch = ev.type === 'touchmove' ? (ev.touches[0] || ev.changedTouches[0]) : null;
+        const cx = touch ? touch.clientX : ev.clientX;
+        const cy = touch ? touch.clientY : ev.clientY;
 
         if (!active) {
           if (Math.hypot(cx - startX, cy - startY) > 10) cleanup();
           return;
         }
+
         if (ev.cancelable) ev.preventDefault();
-        if (Math.hypot(cx - startX, cy - startY) > 16) moved = true;
+        lastX = cx;
+        lastY = cy;
+        if (Math.hypot(cx - startX, cy - startY) > 14) moved = true;
+
+        if (ghostEl) {
+          const dx = cx - startX;
+          const dy = cy - startY;
+          ghostEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.05)`;
+        }
 
         clearHighlights();
-        targetId = null;
-
-        document.querySelectorAll('.dday-card').forEach(el => {
-          const id = el.dataset.ddayId;
-          if (!id || id === itemId) return;
-          const r = el.getBoundingClientRect();
-          if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) {
-            targetId = id;
-            el.style.outline = '2.5px dashed var(--accent)';
-            el.style.opacity = '0.75';
+        targetId = findDropTarget(cx, cy);
+        if (targetId) {
+          const targetEl = document.querySelector(`.dday-card[data-dday-id="${targetId}"]`);
+          if (targetEl) {
+            targetEl.style.outline = '2.5px dashed var(--accent)';
+            targetEl.style.outlineOffset = '-2px';
           }
-        });
+        }
 
         if (pillEl) {
-          pillEl.textContent = targetId ? '여기에 놓으면 순서가 바뀌어요' : (moved ? '다른 카드 위로 이동하세요' : '제자리에서 떼면 삭제');
+          pillEl.textContent = targetId
+            ? '여기에 놓으면 순서가 바뀌어요'
+            : (moved ? '다른 블록 위로 이동하세요' : '제자리에서 떼면 삭제');
         }
       }
 
-      function onEnd() {
-        const wasActive = active;
-        const dropTarget = targetId;
-        const wasMoved = moved;
-        cleanup();
+      function onEnd(ev) {
+        const touch = (ev && ev.changedTouches && ev.changedTouches[0]) ? ev.changedTouches[0] : null;
+        const endX = touch ? touch.clientX : (ev && typeof ev.clientX === 'number' ? ev.clientX : lastX);
+        const endY = touch ? touch.clientY : (ev && typeof ev.clientY === 'number' ? ev.clientY : lastY);
 
+        const wasActive = active;
+        const wasMoved = moved || Math.hypot(endX - startX, endY - startY) > 14;
+        const dropTarget = wasActive ? (targetId || findDropTarget(endX, endY)) : null;
+
+        cleanup();
         if (!wasActive) return;
+
         ddayJustLongPressed = true;
-        setTimeout(() => { ddayJustLongPressed = false; }, 260);
+        setTimeout(() => { ddayJustLongPressed = false; }, 320);
 
         if (dropTarget && dropTarget !== itemId) {
           const list = ownState.ddays || [];
           const fromIdx = list.findIndex(x => x.id === itemId);
           const toIdx = list.findIndex(x => x.id === dropTarget);
           if (fromIdx >= 0 && toIdx >= 0) {
-            // 고정(pinned) 상태가 다르면 대상 위치의 고정 상태에 맞춰 이동
-            list[fromIdx].pinned = !!list[toIdx].pinned;
             const [movedItem] = list.splice(fromIdx, 1);
             list.splice(toIdx, 0, movedItem);
             saveState(true);
@@ -3961,6 +4015,48 @@
           openDdayQuickDeleteModal(itemId);
         }
       }
+
+      function cleanup() {
+        clearTimeout(timer);
+        clearHighlights();
+        cardEl.style.touchAction = '';
+        cardEl.style.opacity = '';
+        cardEl.style.transform = '';
+        if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+        if (pillEl) { pillEl.remove(); pillEl = null; }
+        window.removeEventListener('touchmove', onMove, { passive: false });
+        window.removeEventListener('touchend', onEnd);
+        window.removeEventListener('touchcancel', onEnd);
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onEnd);
+        if (ddayActiveDragCleanup === cleanup) ddayActiveDragCleanup = null;
+      }
+
+      ddayActiveDragCleanup = cleanup;
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
+      window.addEventListener('touchcancel', onEnd);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+    }
+
+    function openDdayQuickDeleteModal(id) {
+      const item = (ownState.ddays || []).find(x => x.id === id);
+      if (!item) return;
+      openModal('디데이 삭제', `
+        <div class="space-y-4">
+          <div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-center space-y-1">
+            <div class="text-2xl">${item.emoji || '✨'}</div>
+            <div class="text-sm font-bold t-text">${escapeHtml(item.title)}</div>
+            <div class="text-xs text-red-400">이 디데이를 삭제할까요?</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl t-input border text-xs font-semibold t-text-sub">취소</button>
+            <button onclick="deleteDdayItem('${item.id}')" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-semibold">삭제하기</button>
+          </div>
+        </div>
+      `);
+    }
 
       function cleanup() {
         clearTimeout(timer);
