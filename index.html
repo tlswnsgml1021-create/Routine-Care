@@ -668,6 +668,12 @@
       -webkit-user-select: none;
       -webkit-touch-callout: none;
     }
+
+    .cal-ev-draggable {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
     
     .tt-block-dragging {
       z-index: 35 !important;
@@ -3224,7 +3230,7 @@
           : isSelected ? 'border border-indigo-400/60' : 'border t-border-soft';
 
         html += `
-          <div onclick="selectCalDate('${dStr}')" style="${cellBgStyle}" class="min-h-[82px] p-[2.5px] rounded-xl flex flex-col justify-start cursor-pointer transition ${cellBorderClass}">
+          <div data-cal-date="${dStr}" onclick="selectCalDate('${dStr}')" style="${cellBgStyle}" class="cal-day-cell min-h-[82px] p-[2.5px] rounded-xl flex flex-col justify-start cursor-pointer transition ${cellBorderClass}">
             <div class="flex items-center justify-between w-full px-0.5 mb-1">
               <div style="${numStyle}" class="w-[18px] h-[18px] rounded-full flex items-center justify-center text-[10px] ${numClass}">${d}</div>
               ${allTodosDone
@@ -3316,7 +3322,7 @@
         evContainer.innerHTML = `<div class="text-xs t-muted t-card border rounded-xl px-3.5 py-3">등록된 일정이 없습니다.</div>`;
       } else {
         evContainer.innerHTML = events.map(ev => `
-          <div ${readOnly ? '' : `onclick="openCalEventModal('${ev.id}')"`} class="flex items-center gap-3 t-card ${readOnly ? '' : 't-card-hover cursor-pointer'} border rounded-xl px-3.5 py-3 transition">
+         <div ${readOnly ? '' : `onclick="if(!calEvJustDragged) openCalEventModal('${ev.id}')" ontouchstart="startCalEventCopyDrag(event, '${ev.id}', this)" onmousedown="startCalEventCopyDrag(event, '${ev.id}', this)"`} class="cal-ev-draggable flex items-center gap-3 t-card ${readOnly ? '' : 't-card-hover cursor-pointer'} border rounded-xl px-3.5 py-3 transition">
             <div class="text-[11px] font-medium t-muted min-w-[66px]">
               ${ev.allDay ? '하루종일' : `${ev.start}${ev.end ? `<br><span class="text-[10px] opacity-75">~${ev.end}</span>` : ''}`}
             </div>
@@ -3367,6 +3373,227 @@
       }).join('');
     }
 
+    // ================= CALENDAR EVENT LONG-PRESS DRAG COPY =================
+    let calEvJustDragged = false;
+    let calEvDragCleanup = null;
+
+    function startCalEventCopyDrag(e, evId, cardEl) {
+      if (isFriendMode()) return;
+      if (e.type === 'touchstart' && e.touches.length > 1) return;
+      if (calEvDragCleanup) calEvDragCleanup();
+
+      const evObj = (ownState.calendar.events || []).find(x => x.id === evId);
+      if (!evObj) return;
+
+      const isTouch = e.type === 'touchstart';
+      const startX = isTouch ? e.touches[0].clientX : e.clientX;
+      const startY = isTouch ? e.touches[0].clientY : e.clientY;
+      const origRect = cardEl.getBoundingClientRect();
+
+      let active = false;
+      let ghostEl = null;
+      let hoveredCell = null;
+      let hoveredDate = null;
+      let lastX = startX;
+      let lastY = startY;
+      let autoScrollRaf = null;
+
+      const timer = setTimeout(() => {
+        active = true;
+        cardEl.style.touchAction = 'none';
+        cardEl.style.opacity = '0.5';
+        if (typeof triggerHaptic === 'function') triggerHaptic();
+
+        ghostEl = document.createElement('div');
+        ghostEl.className = 'fixed z-[130] pointer-events-none t-card border rounded-xl px-3 py-2 shadow-2xl flex items-center gap-2';
+        ghostEl.style.width = `${Math.min(origRect.width, 260)}px`;
+        ghostEl.style.left = `${lastX}px`;
+        ghostEl.style.top = `${lastY}px`;
+        ghostEl.style.transform = 'translate(-50%, -50%) scale(0.95)';
+        ghostEl.style.transition = 'transform 160ms cubic-bezier(0.2, 0.85, 0.3, 1), opacity 160ms ease';
+        ghostEl.style.borderColor = evObj.color || 'var(--accent)';
+        ghostEl.innerHTML = `
+          <span class="w-1.5 h-5 rounded-full shrink-0" style="background-color:${evObj.color || '#38BDF8'}"></span>
+          <span class="text-xs font-bold t-text truncate flex-1">${escapeHtml(evObj.title)}</span>
+          <span class="text-[10px] font-bold t-accent-text shrink-0">+ 복사</span>
+        `;
+        document.body.appendChild(ghostEl);
+
+        startAutoScrollLoop();
+      }, 280);
+
+      function clearCellHighlights() {
+        document.querySelectorAll('.cal-day-cell').forEach(el => {
+          el.style.boxShadow = '';
+          el.style.transform = '';
+          el.style.zIndex = '';
+        });
+      }
+
+      function findHoveredCell(cx, cy) {
+        const cells = document.querySelectorAll('.cal-day-cell');
+        for (const el of cells) {
+          const r = el.getBoundingClientRect();
+          if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) {
+            return el;
+          }
+        }
+        return null;
+      }
+
+      function updateHoverState(cx, cy) {
+        const cell = findHoveredCell(cx, cy);
+        const dateVal = cell ? cell.dataset.calDate : null;
+        const isValidTarget = !!(cell && dateVal && dateVal !== calSelectedDate);
+
+        if (hoveredCell !== (isValidTarget ? cell : null)) {
+          clearCellHighlights();
+          hoveredCell = isValidTarget ? cell : null;
+          hoveredDate = isValidTarget ? dateVal : null;
+
+          if (hoveredCell) {
+            hoveredCell.style.boxShadow = `0 0 0 2px ${evObj.color || 'var(--accent)'}`;
+            hoveredCell.style.transform = 'scale(1.04)';
+            hoveredCell.style.zIndex = '10';
+            if (ghostEl) {
+              ghostEl.style.transform = 'translate(-50%, -50%) scale(0.48)';
+              ghostEl.style.opacity = '0.9';
+            }
+          } else if (ghostEl) {
+            ghostEl.style.transform = 'translate(-50%, -50%) scale(0.95)';
+            ghostEl.style.opacity = '1';
+          }
+        }
+      }
+
+      function startAutoScrollLoop() {
+        const mainEl = document.querySelector('main');
+        function step() {
+          if (!active) return;
+          if (lastY < 115) {
+            if (mainEl && mainEl.scrollTop > 0) mainEl.scrollTop -= 8;
+            else window.scrollBy(0, -8);
+            updateHoverState(lastX, lastY);
+          } else if (lastY > window.innerHeight - 90) {
+            if (mainEl) mainEl.scrollTop += 8;
+            else window.scrollBy(0, 8);
+            updateHoverState(lastX, lastY);
+          }
+          autoScrollRaf = requestAnimationFrame(step);
+        }
+        autoScrollRaf = requestAnimationFrame(step);
+      }
+
+      function onMove(ev) {
+        const touch = ev.type === 'touchmove' ? (ev.touches[0] || ev.changedTouches[0]) : null;
+        const cx = touch ? touch.clientX : ev.clientX;
+        const cy = touch ? touch.clientY : ev.clientY;
+
+        if (!active) {
+          if (Math.hypot(cx - startX, cy - startY) > 10) cleanup(true);
+          return;
+        }
+
+        if (ev.cancelable) ev.preventDefault();
+        lastX = cx;
+        lastY = cy;
+
+        if (ghostEl) {
+          ghostEl.style.left = `${cx}px`;
+          ghostEl.style.top = `${cy}px`;
+        }
+        updateHoverState(cx, cy);
+      }
+
+      function onEnd() {
+        const wasActive = active;
+        const targetDate = hoveredDate;
+        const targetCell = hoveredCell;
+
+        clearTimeout(timer);
+        if (autoScrollRaf) cancelAnimationFrame(autoScrollRaf);
+        window.removeEventListener('touchmove', onMove, { passive: false });
+        window.removeEventListener('touchend', onEnd);
+        window.removeEventListener('touchcancel', onEnd);
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onEnd);
+        if (calEvDragCleanup === cleanup) calEvDragCleanup = null;
+
+        if (!wasActive) {
+          cardEl.style.touchAction = '';
+          cardEl.style.opacity = '';
+          return;
+        }
+
+        calEvJustDragged = true;
+        setTimeout(() => { calEvJustDragged = false; }, 320);
+
+        if (targetDate && targetCell && ghostEl) {
+          // 날짜 블록 정중앙으로 쏙 빨려 들어가는 흡수 애니메이션
+          const r = targetCell.getBoundingClientRect();
+          ghostEl.style.transition = 'left 190ms cubic-bezier(0.2, 0.85, 0.3, 1), top 190ms cubic-bezier(0.2, 0.85, 0.3, 1), transform 190ms cubic-bezier(0.2, 0.85, 0.3, 1), opacity 190ms ease';
+          ghostEl.style.left = `${r.left + r.width / 2}px`;
+          ghostEl.style.top = `${r.top + r.height / 2}px`;
+          ghostEl.style.transform = 'translate(-50%, -50%) scale(0.12)';
+          ghostEl.style.opacity = '0';
+
+          if (typeof triggerHaptic === 'function') triggerHaptic();
+
+          const copiedEv = {
+            ...evObj,
+            id: 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            date: targetDate,
+            repeatMonthly: false,
+            excludedDates: []
+          };
+
+          setTimeout(() => {
+            clearCellHighlights();
+            cardEl.style.touchAction = '';
+            cardEl.style.opacity = '';
+            if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+
+            ownState.calendar.events.push(copiedEv);
+            saveState();
+            renderCalendarTab();
+            const [, m, d] = targetDate.split('-').map(Number);
+            showToast(`"${copiedEv.title}" 일정이 ${m}월 ${d}일로 복사되었습니다.`);
+          }, 195);
+        } else {
+          clearCellHighlights();
+          cardEl.style.touchAction = '';
+          cardEl.style.opacity = '';
+          if (ghostEl) {
+            ghostEl.style.opacity = '0';
+            ghostEl.style.transform = 'translate(-50%, -50%) scale(0.75)';
+            setTimeout(() => { if (ghostEl) { ghostEl.remove(); ghostEl = null; } }, 150);
+          }
+        }
+      }
+
+      function cleanup(immediate = false) {
+        clearTimeout(timer);
+        if (autoScrollRaf) cancelAnimationFrame(autoScrollRaf);
+        clearCellHighlights();
+        cardEl.style.touchAction = '';
+        cardEl.style.opacity = '';
+        if (immediate && ghostEl) { ghostEl.remove(); ghostEl = null; }
+        window.removeEventListener('touchmove', onMove, { passive: false });
+        window.removeEventListener('touchend', onEnd);
+        window.removeEventListener('touchcancel', onEnd);
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onEnd);
+        if (calEvDragCleanup === cleanup) calEvDragCleanup = null;
+      }
+
+      calEvDragCleanup = cleanup;
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
+      window.addEventListener('touchcancel', onEnd);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+    }
+    
     function showInlineTodoInput(catId) {
       const box = document.getElementById(`todo-add-box-${catId}`);
       box.classList.toggle('hidden');
