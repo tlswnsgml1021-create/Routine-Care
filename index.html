@@ -2583,6 +2583,25 @@
             </div>
             <svg class="w-4 h-4 t-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
+
+          <svg class="w-4 h-4 t-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <!-- ▼ 바로 여기! 2585번 줄과 2586번 줄 사이 -->
+          <button onclick="openDaylogGuideModal()" class="w-full flex items-center justify-between p-3.5 rounded-2xl t-input t-card-hover border transition text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl t-sub border flex items-center justify-center text-lg">📖</div>
+              <div>
+                <div class="text-sm font-bold t-text">DAYLOG 사용법</div>
+                <div class="text-xs t-muted mt-0.5">처음 오신 분을 위한 스와이프 가이드 · 주의사항</div>
+              </div>
+            </div>
+            <svg class="w-4 h-4 t-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      `);
+    }
+    
         </div>
       `);
     }
@@ -5983,6 +6002,208 @@
       }).catch(() => {
         showToast('복사에 실패했습니다. 다시 시도해 주세요.');
       });
+    }
+
+    /* =========================================================================
+       DAYLOG ONBOARDING & SWIPE USER GUIDE
+    ========================================================================= */
+    const DAYLOG_GUIDE_SLIDES = [
+      {
+        badge: 'STEP 1 · 시작하기',
+        emoji: '👋',
+        title: 'DAYLOG에 오신 걸 환영해요!',
+        desc: '목표, 시간표, 일정, 루틴, 디데이까지 하루의 모든 기록을 한곳에 담는 나만의 플래너예요.',
+        tips: [
+          '<b>구글 로그인부터 가볍게:</b> 한 번만 로그인해 두면 PC와 폰이 실시간으로 연동되고, 앱이 업데이트되어도 내 기록은 안전하게 지켜져요.',
+          '<b>앱처럼 편하게 쓰기:</b> 아이폰 Safari에서 <b>공유 → 홈 화면에 추가</b>를 해두면 진짜 앱처럼 전체 화면으로 쓸 수 있어요.',
+          '<b>50가지 무드 템플릿:</b> 설정 → 디자인 템플릿에서 오늘 기분에 맞는 색감으로 언제든 갈아입혀 보세요.'
+        ]
+      },
+      {
+        badge: 'STEP 2 · 목표 메모 & 시간표',
+        emoji: '📝',
+        title: '자유롭게 적고, 꾹 눌러 옮기세요',
+        desc: '이번 달 다짐과 매일의 시간 흐름을 직관적으로 정리할 수 있어요.',
+        tips: [
+          '<b>목표 메모 체크박스(☑):</b> 원하는 자리에 체크박스를 넣을 수 있어요. 이미 만든 박스를 톡 누르면 키보드가 안 올라오고 깔끔하게 체크만 돼요.',
+          '<b>시간표 마그네틱 드래그:</b> 시간표 블록을 <b>꾹 누른 채</b> 위아래로 끌면 정각 단위로 착착 옮겨져요.',
+          '<b>공통 일정 동시 이동:</b> 여러 요일에 걸쳐 있는 일정은 하나만 움직여도 나머지 요일이 같이 따라 움직여서 편해요.'
+        ]
+      },
+      {
+        badge: 'STEP 3 · 일정·할 일 & 루틴',
+        emoji: '📅',
+        title: '황금빛 하루와 꾸준한 스트릭',
+        desc: '하루 계획을 끝낼 때마다 눈에 보이는 성취감을 챙겨갈 수 있어요.',
+        tips: [
+          '<b>일정 드래그 복사:</b> 날짜 아래에 뜬 일정 카드를 <b>꾹 눌러서 다른 날짜 칸으로</b> 끌고 가면, 쏙 들어가면서 똑같은 일정이 복사돼요.',
+          '<b>황금빛 완료(✦):</b> 그날의 할 일을 모두 끝내면 달력 날짜 칸이 은은한 황금빛으로 빛나요.',
+          '<b>습관·루틴 트래커:</b> 매일 체크하며 연속 달성(🔥)을 쌓고, 월간 보기로 한 달 흐름을 한눈에 돌아보세요.'
+        ]
+      },
+      {
+        badge: 'STEP 4 · 디데이 & 위젯',
+        emoji: '🗓️',
+        title: '소중한 날을 고화질 카드로',
+        desc: '시험, 전역일, 기념일, 여행 등 기다리는 날을 사진과 함께 간직해 보세요.',
+        tips: [
+          '<b>원본급 배경 사진:</b> 사진을 고른 뒤 손가락으로 확대·이동해서 원하는 구도로 딱 맞게 자를 수 있어요.',
+          '<b>꾹 눌러서 순서 변경 & 삭제:</b> 디데이 카드를 <b>꾹 눌러 끌면</b> 다른 카드들이 부드럽게 자리를 비켜줘요. 움직이지 않고 <b>제자리에서 떼면 삭제 메뉴</b>가 떠요.',
+          '<b>상단 🔄 버튼:</b> 아이폰 Scriptable 위젯을 연결해 두었다면, 탭 한 번으로 홈 화면 디데이 위젯을 바로 갱신할 수 있어요.'
+        ]
+      },
+      {
+        badge: 'STEP 5 · AI 편지 & 푸시 알림',
+        emoji: '✉️',
+        title: '내 하루를 읽고 챙겨주는 AI와 알림',
+        desc: '기록만 해두면 AI가 흐름을 읽어 편지를 써주고, 알림이 제때 챙겨줘요.',
+        tips: [
+          '<b>상단 AI 버튼:</b> [기본 설정]에 내 소개와 원하는 말투를 적어두면, 5개 탭을 모두 읽고 한 통의 자연스러운 편지로 피드백해 줘요.',
+          '<b>📋 AI용 복사:</b> 제미나이·GPT·클로드와 더 길게 대화하고 싶을 땐 복사 버튼 한 번으로 내 데이터를 넘길 수 있어요.',
+          '<b>4가지 알림 컨셉:</b> 설정 → 푸시 알림에서 시간표 미리 알림, 아침·밤 브리핑과 간결·응원·독촉·상세 컨셉을 골라보세요.'
+        ]
+      },
+      {
+        badge: 'STEP 6 · 친구 링크 & 주의사항',
+        emoji: '🔗',
+        title: '친구와 연결하기 & 꼭 알아둘 점',
+        desc: '서로 허용한 탭만 안전하게 구경하고, 아래 주의사항만 가볍게 기억해 주세요.',
+        tips: [
+          '<b>링크 & 스와이프 관람:</b> 상단 클립 아이콘에서 친구를 추가해 보세요. <b>별표(★) 고정</b>과 <b>친구별 공개 탭 설정</b>이 가능하고, 친구 기록은 <b>좌우 스와이프</b>로 넘겨볼 수 있어요.',
+          '<b>⚠️ 아이폰 알림 주의:</b> Safari 브라우저가 아니라 반드시 <b>홈 화면에 추가한 DAYLOG 아이콘</b>으로 열어야 푸시 알림을 켤 수 있어요. (iOS 16.4+)',
+          '<b>⚠️ 보안 & 백업 팁:</b> 계좌 비밀번호 같은 민감한 정보는 메모에 적지 않는 걸 권장해요. 중요한 기록은 설정 → 데이터 관리에서 가끔 <b>.json 백업</b>을 받아두면 더 안심이에요.'
+        ]
+      }
+    ];
+
+    let daylogGuideIndex = 0;
+
+    function openDaylogGuideModal() {
+      daylogGuideIndex = 0;
+      const total = DAYLOG_GUIDE_SLIDES.length;
+
+      const slidesHtml = DAYLOG_GUIDE_SLIDES.map((s) => `
+        <div class="w-full shrink-0 px-0.5">
+          <div class="t-sub border rounded-2xl p-4 space-y-3.5 min-h-[305px] flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10.5px] font-extrabold tracking-wide px-2.5 py-1 rounded-full t-card border t-accent-text">${s.badge}</span>
+                <span class="text-2xl leading-none">${s.emoji}</span>
+              </div>
+              <div class="text-[16px] font-extrabold t-text tracking-tight pt-1">${s.title}</div>
+              <p class="text-xs t-muted leading-relaxed">${s.desc}</p>
+            </div>
+            <div class="space-y-2 pt-2 border-t t-border-soft">
+              ${s.tips.map(tip => `
+                <div class="flex items-start gap-2 text-[11.5px] leading-relaxed t-text-sub">
+                  <span class="t-accent-text font-bold mt-0.5 shrink-0">•</span>
+                  <div>${tip}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      openModal('DAYLOG 사용법', `
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <button onclick="openSettingsModal()" class="inline-flex items-center gap-1 text-xs font-semibold t-accent-text hover:opacity-80">
+              ← 설정 메뉴로
+            </button>
+            <span class="text-[11px] t-muted">좌우로 스와이프해 보세요 👉</span>
+          </div>
+
+          <div id="guide-viewport" class="overflow-hidden rounded-2xl touch-pan-y select-none">
+            <div id="guide-track" class="flex transition-transform duration-300 ease-out" style="transform: translateX(0%);">
+              ${slidesHtml}
+            </div>
+          </div>
+
+          <!-- 페이지 인디케이터 점 -->
+          <div id="guide-dots" class="flex items-center justify-center gap-1.5 pt-0.5">
+            ${Array.from({ length: total }, (_, i) => `
+              <button type="button" onclick="goDaylogGuideSlide(${i})" class="h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 t-accent-bg' : 'w-1.5 bg-zinc-500/40'}"></button>
+            `).join('')}
+          </div>
+
+          <!-- 이전 / 다음 버튼 -->
+          <div class="flex gap-2 pt-0.5">
+            <button id="guide-prev-btn" type="button" onclick="goDaylogGuideSlide(daylogGuideIndex - 1)" class="px-4 py-2.5 rounded-xl t-input border text-xs font-semibold t-text-sub opacity-40 pointer-events-none transition">
+              이전
+            </button>
+            <button id="guide-next-btn" type="button" onclick="onDaylogGuideNext()" class="flex-1 py-2.5 rounded-xl t-accent-bg text-xs font-bold transition">
+              다음 (1/${total})
+            </button>
+          </div>
+        </div>
+      `);
+
+      bindDaylogGuideSwipe();
+    }
+
+    function goDaylogGuideSlide(idx) {
+      const total = DAYLOG_GUIDE_SLIDES.length;
+      const clamped = Math.max(0, Math.min(total - 1, idx));
+      if (clamped !== daylogGuideIndex && typeof triggerHaptic === 'function') triggerHaptic();
+      daylogGuideIndex = clamped;
+
+      const track = document.getElementById('guide-track');
+      if (track) track.style.transform = `translateX(-${daylogGuideIndex * 100}%)`;
+
+      const dotsWrap = document.getElementById('guide-dots');
+      if (dotsWrap) {
+        Array.from(dotsWrap.children).forEach((dot, i) => {
+          dot.className = `h-1.5 rounded-full transition-all ${i === daylogGuideIndex ? 'w-5 t-accent-bg' : 'w-1.5 bg-zinc-500/40'}`;
+        });
+      }
+
+      const prevBtn = document.getElementById('guide-prev-btn');
+      if (prevBtn) {
+        const isFirst = daylogGuideIndex === 0;
+        prevBtn.classList.toggle('opacity-40', isFirst);
+        prevBtn.classList.toggle('pointer-events-none', isFirst);
+      }
+
+      const nextBtn = document.getElementById('guide-next-btn');
+      if (nextBtn) {
+        nextBtn.textContent = daylogGuideIndex === total - 1
+          ? '이해했어요! 시작하기 ✨'
+          : `다음 (${daylogGuideIndex + 1}/${total})`;
+      }
+    }
+
+    function onDaylogGuideNext() {
+      if (daylogGuideIndex >= DAYLOG_GUIDE_SLIDES.length - 1) {
+        closeModal();
+      } else {
+        goDaylogGuideSlide(daylogGuideIndex + 1);
+      }
+    }
+
+    function bindDaylogGuideSwipe() {
+      const vp = document.getElementById('guide-viewport');
+      if (!vp) return;
+      let sx = 0, sy = 0, tracking = false;
+
+      vp.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      vp.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - sx;
+        const dy = t.clientY - sy;
+        if (Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy) * 1.1) return;
+        if (dx < 0) goDaylogGuideSlide(daylogGuideIndex + 1);
+        else goDaylogGuideSlide(daylogGuideIndex - 1);
+      }, { passive: true });
     }
     
     function escapeHtml(str) {
